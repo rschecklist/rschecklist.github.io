@@ -1,0 +1,19 @@
+# Local dependencies and tooling output
+node_modules/
+coverage/
+.eslintcache
+npm-debug.log*
+
+# Local configuration
+.env
+.env.*
+!.env.example
+/.vscode/
+/.idea/
+/supabase/.temp/
+
+# Personal checklist exports and system files
+*-streak-????-??-??.json
+.DS_Store
+Thumbs.db
+Desktop.ini

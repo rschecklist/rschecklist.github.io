@@ -1,0 +1,41 @@
+name: Deploy RSChecklist to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/update-release.mjs
+      - name: Stage public application
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js sw.js manifest.webmanifest robots.txt sitemap.xml googleb14fe174e0569aa9.html _site/
+          cp -R assets core data features ui screenshots _site/
+          cp README.md _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

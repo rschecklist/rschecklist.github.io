@@ -1,0 +1,181 @@
+const $ = (id) => document.getElementById(id);
+
+const ICO = (d) =>
+  `<svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+const EYE = ICO(
+  '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+);
+
+const EYEOFF = ICO(
+  '<path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a17.6 17.6 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+);
+
+const PEN = ICO(
+  '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+);
+
+const TRASH = ICO(
+  '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',
+);
+
+const BOOK = ICO(
+  '<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+);
+
+const esc = (t) =>
+  String(t).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+
+const UI_ICONS = {
+  daily:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  weekly:
+    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/>',
+  monthly:
+    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  all: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+};
+
+function askConfirm(
+  message,
+  action,
+  { cancel = "Cancel", destructive = false, alternative } = {},
+) {
+  const dialog = $("dlgConfirm");
+  if (dialog.open) return Promise.resolve(false);
+  $("confirmText").textContent = message;
+  $("confirmAction").textContent = action;
+  $("confirmAction").toggleAttribute("data-danger", destructive);
+  $("confirmCancel").textContent = cancel;
+  const alternativeButton = $("confirmAlternative");
+  alternativeButton.hidden = !alternative;
+  alternativeButton.textContent = alternative || "";
+  dialog.returnValue = "cancel";
+  return new Promise((resolve) => {
+    dialog.addEventListener(
+      "close",
+      () =>
+        resolve(
+          dialog.returnValue === "yes"
+            ? true
+            : alternative && dialog.returnValue !== "alternative"
+              ? null
+              : false,
+        ),
+      { once: true },
+    );
+    dialog.showModal();
+  });
+}
+
+let noticeTimer;
+
+function showNotice(message, tone = "info") {
+  const el = $("notice");
+  el.dataset.feedback = tone;
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => (el.hidden = true), 6500);
+}
+
+function initializeNotice() {
+  window.rsNotice = showNotice;
+}
+
+function initializeDialogDismissal() {
+  // Dismiss modal dialogs only when a pointer gesture starts and ends outside.
+  document.querySelectorAll("dialog").forEach((d) => {
+    let outsideStart = false;
+    const outside = (e) => {
+      const r = d.getBoundingClientRect();
+      return (
+        e.target === d &&
+        (e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom)
+      );
+    };
+    d.addEventListener("pointerdown", (e) => {
+      outsideStart = outside(e);
+    });
+    d.addEventListener("pointercancel", () => {
+      outsideStart = false;
+    });
+    d.addEventListener("click", (e) => {
+      if (
+        d.open &&
+        !d.hasAttribute("data-first-setup") &&
+        !d.hasAttribute("data-busy") &&
+        outsideStart &&
+        outside(e)
+      )
+        d.close();
+      outsideStart = false;
+    });
+    d.addEventListener("close", () => {
+      outsideStart = false;
+    });
+  });
+  // Dismiss section menus without interfering with their actions.
+  document.addEventListener(
+    "toggle",
+    (e) => {
+      const menu = e.target;
+      if (
+        !menu.matches?.(
+          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
+        )
+      )
+        return;
+      document
+        .querySelectorAll(
+          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
+        )
+        .forEach((other) => {
+          if (other !== menu) other.open = false;
+        });
+    },
+    true,
+  );
+  document.addEventListener("click", (e) => {
+    document
+      .querySelectorAll(
+        ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
+      )
+      .forEach((m) => {
+        if (!m.contains(e.target)) m.open = false;
+      });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape")
+      document
+        .querySelectorAll(
+          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
+        )
+        .forEach((m) => {
+          m.open = false;
+          m.querySelector("summary").focus();
+        });
+  });
+}
+
+export {
+  $,
+  BOOK,
+  EYE,
+  EYEOFF,
+  ICO,
+  PEN,
+  TRASH,
+  UI_ICONS,
+  askConfirm,
+  esc,
+  initializeDialogDismissal,
+  initializeNotice,
+  showNotice,
+};
