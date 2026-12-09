@@ -5943,3 +5943,34 @@ body.edit .activity-row-menu {
     min-height: 44px;
   }
 }
+
+#app .activity-availability {
+  display: block;
+  flex: 0 0 100%;
+  margin-top: 3px;
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+body.compact #app li:has(.activity-availability) > .n {
+  padding-top: 0;
+}
+
+body.compact
+  #app
+  li:has(.activity-availability)
+  > :is(.dc, .sc, .a, .activity-row-menu) {
+  align-self: center;
+  margin-block: 0;
+}
+
+#app li.activity-unavailable :is(.n > b, .subname) {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+#app li.activity-unavailable .activity-availability {
+  color: var(--muted);
+}

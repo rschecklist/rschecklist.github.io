@@ -1,3 +1,4 @@
+import { taskAvailability } from "../core/tasks.js";
 import { vacationActive } from "../core/resets.js";
 import { checklist, activeProfileData } from "../core/state.js";
 import { KEY, save } from "../core/storage.js";
@@ -50,6 +51,29 @@ function remindBeforeReset(now) {
   }
 }
 
+const availabilityReminders = new Map();
+
+function remindAvailability(now) {
+  if (vacationActive(now.getTime())) return;
+  const day = now.toISOString().slice(0, 10);
+  for (const [cycle, tasks] of Object.entries(activeProfileData.tasks)) {
+    for (const task of tasks) {
+      if (task.hidden || activeProfileData.done[cycle][task.id]) continue;
+      if (!taskAvailability(task, now)?.available) continue;
+      const key = `${KEY}.availability.${checklist.current}.${task.builtinId}`;
+      if (availabilityReminders.get(key) === day) continue;
+      availabilityReminders.set(key, day);
+      try {
+        if (localStorage.getItem(key) === day) continue;
+        localStorage.setItem(key, day);
+      } catch {}
+      const message = `${task.name} is available today.`;
+      showNotice(message);
+      notify(message, `${key}.${day}`);
+    }
+  }
+}
+
 function notify(m, tag) {
   if (!notificationsEnabled()) return;
   const options = { body: m, icon: "assets/icons/icon-192.png" };
@@ -98,4 +122,9 @@ function initializeNotifications() {
   };
 }
 
-export { initializeNotifications, notify, remindBeforeReset };
+export {
+  initializeNotifications,
+  notify,
+  remindBeforeReset,
+  remindAvailability,
+};

@@ -193,6 +193,8 @@ const INITIAL_DEFAULTS = {
       builtinId: "thalmunds-wares",
       presets: ["main", "ironman"],
       name: "Thalmund’s Wares",
+      availableDays: [3],
+      editable: false,
       note: "Wednesday only.",
     },
     { builtinId: "meg", presets: ["main"], name: "Meg" },

@@ -1,6 +1,35 @@
 import { DEFAULTS, DEFAULT_SUBS } from "../data/defaults.js";
 import { safeURL } from "./urls.js";
 
+const builtinDefinitions = new Map(
+  Object.values(DEFAULTS)
+    .flat()
+    .map((definition) => [definition.builtinId, definition]),
+);
+
+export function isTaskEditable(task) {
+  return builtinDefinitions.get(task.builtinId)?.editable !== false;
+}
+
+const WEEKDAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+export function taskAvailability(task, now = new Date()) {
+  const days = builtinDefinitions.get(task.builtinId)?.availableDays;
+  if (!Array.isArray(days) || !days.length) return null;
+  return {
+    available: days.includes(now.getUTCDay()),
+    label: days.map((day) => WEEKDAY_NAMES[day]).join(", "),
+  };
+}
+
 export const PRIORITIES = Object.freeze(["none", "low", "medium", "high"]);
 
 export function normalizePriority(value) {

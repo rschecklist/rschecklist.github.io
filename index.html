@@ -1142,6 +1142,32 @@
       </div>
     </dialog>
 
+    <dialog
+      id="priorityDialog"
+      class="standard-dialog"
+      aria-labelledby="priorityTitle"
+    >
+      <form id="priorityForm" method="dialog">
+        <h2 id="priorityTitle" class="dialog-title">Set priority</h2>
+        <div class="dialog-fields">
+          <p id="priorityActivityName"></p>
+          <label for="protectedPriority">Priority</label>
+          <select id="protectedPriority" autofocus>
+            <option value="none">None</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="dialog-footer">
+          <button id="priorityCancel" class="dialog-back" type="button">
+            Cancel
+          </button>
+          <button class="dialog-primary" type="submit">Save priority</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="dlgE" aria-labelledby="entryTitle">
       <form id="fE" method="dialog">
         <h2 id="entryTitle" tabindex="-1">Edit entry</h2>

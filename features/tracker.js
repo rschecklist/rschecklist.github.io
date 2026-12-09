@@ -10,7 +10,11 @@ import {
   snapshotProfiles,
   takeUndo,
 } from "../ui/tracker-undo.js";
-import { notify, remindBeforeReset } from "./notifications.js";
+import {
+  notify,
+  remindBeforeReset,
+  remindAvailability,
+} from "./notifications.js";
 import { initializeActivityCatalogue } from "./activity-catalogue.js";
 import {
   restoreProfiles,
@@ -32,6 +36,8 @@ import {
   clearTask,
   fixUrl,
   isComplete,
+  isTaskEditable,
+  taskAvailability,
   setTaskCompletion,
   subCount,
   subs,
@@ -468,7 +474,7 @@ function renderOneTime(query, editMode) {
 function createRecurringTaskRow(
   task,
   checkboxId,
-  { cycleKey, sectionTasks, done, visibleTasks, editMode, locked, query },
+  { cycleKey, sectionTasks, done, visibleTasks, editMode, locked, query, now },
 ) {
   const isDone = isComplete(done, task.id);
   const row = document.createElement("li");
@@ -497,6 +503,17 @@ function createRecurringTaskRow(
     : "";
   row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(task.note)}</span>` : ""}</span>
     <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(task)}<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
+  const nameContainer = row.querySelector(".n");
+  const availability = taskAvailability(task, now);
+  if (availability) {
+    row.classList.toggle("activity-unavailable", !availability.available);
+    const status = document.createElement("span");
+    status.className = "activity-availability";
+    status.textContent = availability.available
+      ? "Available today"
+      : `Available on ${availability.label}`;
+    nameContainer.insertBefore(status, nameContainer.querySelector(".note"));
+  }
   const priority = normalizePriority(task.priority);
   if (priority !== "none") {
     const priorityElement = document.createElement("span");
@@ -506,7 +523,7 @@ function createRecurringTaskRow(
       "aria-label",
       `Priority: ${priorityLabel(priority)}`,
     );
-    row.querySelector(".n > b").after(priorityElement);
+    nameContainer.querySelector("b").after(priorityElement);
   }
   row.querySelector(".sc").onchange = (e) => {
     if (e.target.checked) selectedTasks.add(task.id);
@@ -554,7 +571,16 @@ function createRecurringTaskRow(
     saveTracker();
     render();
   };
-  row.querySelector(".en").onclick = () => openEdit(cycleKey, task);
+  const editable = isTaskEditable(task);
+  const editButton = row.querySelector(".en");
+  if (editable) editButton.onclick = () => openEdit(cycleKey, task);
+  else {
+    editButton.title = "Set priority";
+    editButton.setAttribute("aria-label", "Set priority");
+    editButton.querySelector(".entry-action-label").textContent =
+      "Set priority";
+    editButton.onclick = () => openPriority(cycleKey, task);
+  }
   row.querySelector(".del").onclick = async () => {
     const profile = activeProfileData;
     if (
@@ -587,6 +613,7 @@ function createRecurringTaskRow(
       menu.open = false;
       row.querySelector(selector).click();
     };
+  if (!editable) menu.querySelector("[data-edit]").textContent = "Set priority";
   row.append(menu);
   row.dataset.taskId = task.id;
   row.draggable = !locked && !prioritySort && priorityFilter === "all";
@@ -735,6 +762,7 @@ function renderRecurringSection(
     query,
     nextCheckboxId,
     visibleTasks,
+    now,
   },
 ) {
   const section = document.createElement("section");
@@ -886,6 +914,7 @@ function renderRecurringSection(
           editMode,
           locked,
           query,
+          now,
         }),
       );
     });
@@ -1039,6 +1068,7 @@ function render(now = new Date()) {
     clearUndo();
     $("toast").classList.remove("show");
     if ($("dlgE").open) $("dlgE").close();
+    if ($("priorityDialog").open) $("priorityDialog").close();
   }
   app.classList.toggle(
     "show-task-notes",
@@ -1071,6 +1101,7 @@ function render(now = new Date()) {
       query,
       nextCheckboxId,
       visibleTasks,
+      now,
     });
     app.querySelector(`section[data-k="${cycleKey}"]`).hidden ||= todo;
   }
@@ -1180,12 +1211,16 @@ function render(now = new Date()) {
 }
 
 let lastTickVacation;
+let lastAvailabilityDay;
 
 function tick(now = new Date()) {
   if (automaticSaveBlocked()) {
     updateCountdowns(now);
     return;
   }
+  const day = now.toISOString().slice(0, 10);
+  const availabilityChanged = day !== lastAvailabilityDay;
+  lastAvailabilityDay = day;
   const resetSections = checkResets(now);
   const locked = vacationActive(now.getTime());
   const renderedLock = $("app").classList.contains("vacation-locked");
@@ -1200,6 +1235,7 @@ function tick(now = new Date()) {
     resetSections.length ||
     streakChanged ||
     vacationChanged ||
+    availabilityChanged ||
     workspaceLock !== renderedLock
   ) {
     render(now);
@@ -1207,6 +1243,7 @@ function tick(now = new Date()) {
     updateCountdowns(now);
   }
   remindBeforeReset(now);
+  remindAvailability(now);
 }
 
 function updateCountdowns(now) {
@@ -1274,8 +1311,38 @@ function updateEntryDuplicateHint() {
     : "";
 }
 
+function openPriority(cycle, task) {
+  if (vacationActive() || isTaskEditable(task)) return;
+  const dialog = $("priorityDialog"),
+    profile = activeProfileData;
+  $("priorityActivityName").textContent = task.name;
+  $("protectedPriority").value = normalizePriority(task.priority);
+  $("priorityForm").onsubmit = (event) => {
+    event.preventDefault();
+    if (
+      vacationActive() ||
+      profile !== activeProfileData ||
+      !profile.tasks[cycle].includes(task) ||
+      isTaskEditable(task)
+    ) {
+      dialog.close();
+      return;
+    }
+    const priority = normalizePriority($("protectedPriority").value);
+    if (priority !== normalizePriority(task.priority)) {
+      recordProfileUndo("Priority changed");
+      if (priority === "none") delete task.priority;
+      else task.priority = priority;
+      saveTracker();
+      render();
+    }
+    dialog.close();
+  };
+  dialog.showModal();
+}
+
 function openEdit(k, t, isNew = false) {
-  if (vacationActive()) return;
+  if (vacationActive() || !isTaskEditable(t)) return;
   editedTask = t;
   editingCycle = k;
   adding = isNew;
@@ -1362,7 +1429,7 @@ function moveTask(fk, id, tk, target, after = false) {
   if (vacationActive() || target === id) return;
   const from = activeProfileData.tasks[fk],
     i = from.findIndex((x) => x.id === id);
-  if (i < 0) return;
+  if (i < 0 || (fk !== tk && !isTaskEditable(from[i]))) return;
   const [t] = from.splice(i, 1);
   if (fk !== tk) clearTask(t, activeProfileData.done[fk]);
   const to = activeProfileData.tasks[tk],
@@ -1398,7 +1465,9 @@ function updateBulk() {
   const count = total + " selected";
   if ($("bcnt").textContent !== count) $("bcnt").textContent = count;
   $("bClr").disabled = $("bDel").disabled = !total;
-  $("bHide").disabled = $("bmove").disabled = !canChangeSection;
+  $("bHide").disabled = !canChangeSection;
+  $("bmove").disabled =
+    !canChangeSection || selected.some(({ t }) => !isTaskEditable(t));
   for (const option of $("bmove").options) {
     if (option.value)
       option.disabled = !selected.some(({ k }) => k !== option.value);
@@ -1440,7 +1509,7 @@ function initializeTrackerEditing() {
   $("eL").addEventListener("change", updateEntryDuplicateHint);
   $("fE").onsubmit = (e) => {
     const n = $("eN").value.trim();
-    if (vacationActive() || !editedTask || !n) {
+    if (vacationActive() || !editedTask || !isTaskEditable(editedTask) || !n) {
       e.preventDefault();
       return;
     }
@@ -1494,7 +1563,7 @@ function initializeTrackerEditing() {
     }
   };
   $("eDuplicate").onclick = () => {
-    if (!editedTask || adding) return;
+    if (!editedTask || adding || !isTaskEditable(editedTask)) return;
     const copy = {
       id: uid(),
       hidden: editedTask.hidden,
@@ -1513,6 +1582,7 @@ function initializeTrackerEditing() {
     openEdit(target, copy, true);
   };
   $("eC").onclick = () => $("dlgE").close();
+  $("priorityCancel").onclick = () => $("priorityDialog").close();
   $("firstTask").insertAdjacentHTML("afterbegin", ICO(UI_ICONS.all));
   $("addFirstTask").onclick = () => openNewEntry("daily");
   $("eWa").onclick = () => {
@@ -1642,7 +1712,13 @@ function initializeBulkActions() {
     const tk = e.target.value;
     e.target.value = "";
     const L = selTasks().filter((x) => x.k !== tk);
-    if (!tk || !L.length || selectedOneTime().length) return;
+    if (
+      !tk ||
+      !L.length ||
+      selectedOneTime().length ||
+      L.some(({ t }) => !isTaskEditable(t))
+    )
+      return;
     applyBulk(
       "Moved " + entryCount(L.length) + " to " + CYCLES[tk].title,
       () => {
