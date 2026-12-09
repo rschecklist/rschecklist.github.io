@@ -10,7 +10,6 @@ import { syncVacationSettings } from "./vacation.js";
 import { $, ICO, UI_ICONS, askConfirm, esc } from "../ui/dom.js";
 
 const MENUS = [
-  ["pmenu", "pbtn"],
   ["vmenu", "vbtn"],
   ["switchMenu", "charSwitch"],
   ["cloudMenu", "cloudMenuBtn"],
@@ -192,7 +191,6 @@ function resetTrackerFilters() {
 }
 
 const sidePaths = {
-  pbtn: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
   runePixels: '<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>',
   inst: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/>',
   cloudAuthBtn:
@@ -307,7 +305,7 @@ function initializeNavigation() {
   });
   $("tb").addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (b && !["pbtn", "charSwitch"].includes(b.id)) closeDrawer();
+    if (b && b.id !== "charSwitch") closeDrawer();
   });
   document.addEventListener("keydown", (e) => {
     if (

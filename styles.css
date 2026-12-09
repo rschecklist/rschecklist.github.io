@@ -640,65 +640,6 @@ body.edit .dc {
   padding: 4px 8px;
 }
 
-.cmenu .mi {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  border-radius: 6px;
-}
-
-.cmenu .mi:hover {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.cmenu button:hover {
-  border-color: transparent;
-}
-
-.cmenu .sw {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 8px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.cmenu .sw .ck {
-  width: 14px;
-  color: var(--accent);
-  flex: none;
-}
-
-.cmenu .sw .pnm {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cmenu .mi.cur .sw {
-  color: var(--accent);
-}
-
-.cmenu .mi .a {
-  padding: 8px;
-}
-
-.cmenu .mnew {
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0 0 6px 6px;
-  margin-top: 4px;
-  padding: 9px 8px;
-  color: var(--accent);
-  background: none;
-}
-
 /* --- time-left warning, aligned row icons, footer --- */
 section.warn {
   border-color: var(--warn);
@@ -1046,7 +987,7 @@ body.compact header {
   flex: none;
 }
 
-button:not(.a):not(.swb):not(.subtoggle):not(.subitem):not(.sw):not(.mnew):not(
+button:not(.a):not(.swb):not(.subtoggle):not(.subitem):not(.sw):not(
     .workspace-menu > div > button
   ):not(.activity-row-menu > div > button) {
   background: var(--surface);
@@ -1923,11 +1864,6 @@ body:not(.nav-expanded) #tb.sidebar .character-row button {
   flex: auto;
 }
 
-#switchMenu .sw {
-  display: block;
-  width: 100%;
-}
-
 #trackerToolbar :is(#vbtn, #edit, #vacationNav),
 #searchReset {
   color: var(--text);
@@ -2091,8 +2027,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch {
   pointer-events: none;
 }
 
-#app li > .a.del,
-#pmenu .md {
+#app li > .a.del {
   color: var(--muted);
 }
 
@@ -2335,23 +2270,6 @@ a:focus-visible {
   gap: 5px;
 }
 
-#singleCharacter {
-  flex: 1;
-  min-width: 0;
-  padding-inline-start: 8px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-#tb.sidebar #charRename {
-  color: var(--muted);
-}
-
-#tb.sidebar #charRename:hover,
-#tb.sidebar #charRename:focus-visible {
-  color: var(--accent);
-}
-
 #tb.sidebar .character-row #charSwitch {
   display: flex;
   flex: 1;
@@ -2370,28 +2288,11 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-#tb.sidebar .character-row #pbtn {
-  flex: 0 0 34px;
-  width: 34px;
-  justify-content: center;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-body:not(.nav-expanded) #tb.sidebar .character-group .character-row {
-  flex-direction: column;
-}
-
-body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch,
-body:not(.nav-expanded) #tb.sidebar .character-row #pbtn {
+body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch {
   width: 100%;
   flex: auto;
   justify-content: center;
   padding: 6px;
-}
-
-body:not(.nav-expanded) #tb.sidebar :is(#singleCharacter, #charRename) {
-  display: none;
 }
 
 /* Active character selector */
@@ -2430,8 +2331,7 @@ body.nav-expanded #tb.sidebar #charSwitch .sideicon {
 }
 
 /* Align the character label and vector chevron on a shared grid centerline. */
-#tb.sidebar .character-row #charSwitch,
-#tb.sidebar .character-row #pbtn {
+#tb.sidebar .character-row #charSwitch {
   box-sizing: border-box;
   height: 38px;
   align-items: center;
@@ -2450,7 +2350,7 @@ body.nav-expanded #tb.sidebar #charSwitch #pname {
   grid-column: 2;
   grid-row: 1;
   width: 100%;
-  text-align: center;
+  text-align: left;
   line-height: 20px;
   margin: 0;
   padding: 0;
@@ -3386,7 +3286,18 @@ body.edit #app button[data-new]:hover:not(:disabled) {
 }
 
 #charSwitch .char-rail-icon {
-  display: none;
+  display: grid;
+  place-items: center;
+  grid-column: 1;
+  grid-row: 1;
+  width: 16px;
+  height: 20px;
+  color: var(--muted);
+}
+
+#charSwitch .char-rail-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 @media (min-width: 701px) {
@@ -5973,4 +5884,112 @@ body.compact
 
 #app li.activity-unavailable .activity-availability {
   color: var(--muted);
+}
+
+#switchMenu .sw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+#switchMenu .sw:hover,
+#switchMenu .sw[aria-current="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+}
+#switchMenu .sw[aria-current="true"] {
+  color: var(--accent);
+}
+#switchMenu .sw .pnm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#switchMenu .ico,
+.character-card .ico {
+  flex: none;
+}
+.character-menu-actions {
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+#characterList {
+  display: grid;
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-inline-end: 12px;
+  padding-block: 3px;
+  padding-inline-start: 3px;
+}
+.character-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--surface);
+}
+.character-card-heading,
+.character-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.character-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--accent);
+}
+.character-avatar .ico {
+  width: 20px;
+  height: 20px;
+}
+.character-card-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.character-card-name small {
+  display: block;
+  color: var(--muted);
+}
+.character-card-actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 6px;
+}
+#characterList .character-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 7px 8px;
+  color: var(--text);
+}
+#characterList .character-card-actions button:hover {
+  background: var(--card);
+}
+#characterList .character-card-actions .character-delete {
+  color: var(--warn);
+}
+@media (pointer: coarse) {
+  #switchMenu .sw,
+  #characterList .character-card-actions button {
+    min-height: 44px;
+  }
 }

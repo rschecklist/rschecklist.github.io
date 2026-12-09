@@ -15,7 +15,16 @@ import { subs, uid } from "../core/tasks.js";
 import { closeMenu } from "./navigation.js";
 import { clearTaskSelection, render } from "./tracker.js";
 import { clearUndo, recordProfileUndo } from "../ui/tracker-undo.js";
-import { $, PEN, TRASH, askConfirm, esc } from "../ui/dom.js";
+import { $, ICO, PEN, TRASH, askConfirm, esc } from "../ui/dom.js";
+
+const USER = ICO(
+  '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+);
+const USERS = ICO(
+  '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/>',
+);
+const PLUS = ICO('<path d="M12 5v14M5 12h14"/>');
+const CHECK = ICO('<path d="m5 12 4 4L19 6"/>');
 
 let profileDialogState = null;
 let setupSaving = false;
@@ -44,58 +53,70 @@ function renderProfiles() {
   else rp.href = runePixelsUrl(name);
   rp.title = "View " + name + " on RunePixels (opens in new tab)";
   rp.setAttribute("aria-label", rp.title);
-  const m = $("pmenu"),
-    ids = Object.keys(checklist.profiles),
-    many = ids.length > 1;
-  const switchButton = $("charSwitch"),
-    singleCharacter = $("singleCharacter");
-  $("pname").textContent = singleCharacter.textContent = name;
-  singleCharacter.hidden = true;
-  $("charRename").hidden = many || !unnamed;
+  const ids = Object.keys(checklist.profiles);
+  const switchButton = $("charSwitch");
+  $("pname").textContent = name;
   switchButton.hidden = false;
   switchButton.title = "Switch character: " + name;
   switchButton.setAttribute("aria-label", switchButton.title);
-  switchButton.setAttribute("aria-expanded", "false");
+  $("switchMenu").hidden = true;
   $("bell").classList.toggle("on", !!checklist.notif);
-  m.innerHTML = '<div class="mh">Character settings</div>';
-  [checklist.current, ...ids.filter((id) => id !== checklist.current)].forEach(
-    (id) => {
-      const p = checklist.profiles[id],
-        cur = id === checklist.current,
-        r = document.createElement("div");
-      r.className = "mi" + (cur ? " cur" : "");
-      r.innerHTML = `<span class="sw"><span class="ck">${cur ? "✓" : ""}</span><span class="pnm">${esc(p.name)}</span></span><button class="a mr" title="Rename" aria-label="Rename ${esc(p.name)}">${PEN}</button>${many ? `<button class="a md" data-destructive title="Delete" aria-label="Delete ${esc(p.name)}">${TRASH}</button>` : ""}`;
-      r.querySelector(".mr").onclick = () => openProfileDialog("ren", id);
-      const d = r.querySelector(".md");
-      if (d) d.onclick = () => deleteProfile(id);
-      m.appendChild(r);
-    },
-  );
-  const add = document.createElement("button");
-  add.className = "mnew";
-  add.textContent = "＋ Add character";
-  add.onclick = () => openProfileDialog("new");
-  m.appendChild(add);
   const sm = $("switchMenu");
-  sm.hidden = true;
-  sm.replaceChildren();
   sm.innerHTML = '<div class="mh">Switch character</div>';
   ids.forEach((id) => {
     const b = document.createElement("button");
+    const active = id === checklist.current;
     b.className = "sw";
-    b.textContent =
-      (id === checklist.current ? "✓ " : "") + checklist.profiles[id].name;
+    b.setAttribute("aria-current", String(active));
+    b.innerHTML = `${USER}<span class="pnm">${esc(checklist.profiles[id].name)}</span>${active ? CHECK : ""}`;
     b.onclick = () => switchProfile(id);
     sm.appendChild(b);
   });
-  const addCharacter = document.createElement("button");
-  addCharacter.className = "mnew";
-  addCharacter.textContent = "Add character";
-  addCharacter.onclick = () => {
+  const actions = document.createElement("div");
+  actions.className = "character-menu-actions";
+  const add = document.createElement("button");
+  add.className = "sw";
+  add.innerHTML = `${PLUS}<span>Add character</span>`;
+  add.onclick = () => openProfileDialog("new");
+  const manage = document.createElement("button");
+  manage.className = "sw";
+  manage.innerHTML = `${USERS}<span>Manage characters</span>`;
+  manage.setAttribute("aria-haspopup", "dialog");
+  manage.onclick = () => {
     closeMenu();
-    openProfileDialog("new");
+    $("dlgCharacters").showModal();
   };
-  sm.appendChild(addCharacter);
+  actions.append(add, manage);
+  sm.appendChild(actions);
+  renderCharacterList();
+}
+
+function renderCharacterList() {
+  const list = $("characterList");
+  const ids = Object.keys(checklist.profiles);
+  list.replaceChildren();
+  for (const id of [
+    checklist.current,
+    ...ids.filter((otherId) => otherId !== checklist.current),
+  ]) {
+    const profile = checklist.profiles[id];
+    const active = id === checklist.current;
+    const row = document.createElement("div");
+    row.className = "character-card";
+    const preset =
+      {
+        main: "Main",
+        ironman: "Ironman",
+        full: "Full Catalogue",
+        blank: "Blank",
+      }[profile.data.preset] || "Character";
+    row.innerHTML = `<div class="character-card-heading"><span class="character-avatar">${USER}</span><div class="character-card-name"><strong>${esc(profile.name)}</strong><small>${preset}${active ? " · Active character" : ""}</small></div></div><div class="character-card-actions"><button type="button" class="a character-rename" aria-label="Rename ${esc(profile.name)}">${PEN} Rename</button>${ids.length > 1 ? `<button type="button" class="a character-delete" aria-label="Delete ${esc(profile.name)}">${TRASH} Delete</button>` : ""}</div>`;
+    row.querySelector(".character-rename").onclick = () =>
+      openProfileDialog("ren", id);
+    const remove = row.querySelector(".character-delete");
+    if (remove) remove.onclick = () => deleteProfile(id);
+    list.appendChild(row);
+  }
 }
 
 function switchProfile(id) {
@@ -197,7 +218,7 @@ async function deleteProfile(id) {
 }
 
 function initializeProfileMenu() {
-  $("charRename").onclick = () => openProfileDialog("ren", checklist.current);
+  $("charactersClose").onclick = () => $("dlgCharacters").close();
 }
 
 function initializeProfileDialog() {
