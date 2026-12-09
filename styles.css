@@ -3632,6 +3632,8 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
 
 #dlgP[data-first-setup] #pSave {
   width: 100%;
+  border-radius: 6px;
+  font-weight: 600;
 }
 
 #pSetupActions {
@@ -3642,18 +3644,36 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
   margin-top: 10px;
 }
 
-#pSetupActions button {
+#dlgP[data-first-setup] #pSetupActions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  font: inherit;
+  font: 500 12px/1.4 var(--site-font);
 }
-#pSetupActions button:hover {
+
+#dlgP[data-first-setup] #pSetupActions > button:hover:not(:disabled) {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+}
+
+#dlgP[data-first-setup] #pSetupActions > button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  #dlgP[data-first-setup] #pSetupActions > button {
+    min-height: 44px;
+  }
 }
 
 #pSetupCloudStatus {
