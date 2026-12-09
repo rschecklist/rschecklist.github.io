@@ -103,14 +103,11 @@ function renderCharacterList() {
     const active = id === checklist.current;
     const row = document.createElement("div");
     row.className = "character-card";
-    const preset =
-      {
-        main: "Main",
-        ironman: "Ironman",
-        full: "Full Catalogue",
-        blank: "Blank",
-      }[profile.data.preset] || "Character";
-    row.innerHTML = `<div class="character-card-heading"><span class="character-avatar">${USER}</span><div class="character-card-name"><strong>${esc(profile.name)}</strong><small>${preset}${active ? " · Active character" : ""}</small></div></div><div class="character-card-actions"><button type="button" class="a character-rename" aria-label="Rename ${esc(profile.name)}">${PEN} Rename</button>${ids.length > 1 ? `<button type="button" class="a character-delete" aria-label="Delete ${esc(profile.name)}">${TRASH} Delete</button>` : ""}</div>`;
+    const preset = { main: "Main", ironman: "Ironman" }[profile.data.preset];
+    const subtitle = [preset, active ? "Active character" : ""]
+      .filter(Boolean)
+      .join(" · ");
+    row.innerHTML = `<div class="character-card-heading"><span class="character-avatar">${USER}</span><div class="character-card-name"><strong>${esc(profile.name)}</strong>${subtitle ? `<small>${subtitle}</small>` : ""}</div></div><div class="character-card-actions"><button type="button" class="a character-rename" aria-label="Rename ${esc(profile.name)}">${PEN} Rename</button>${ids.length > 1 ? `<button type="button" class="a character-delete" aria-label="Delete ${esc(profile.name)}">${TRASH} Delete</button>` : ""}</div>`;
     row.querySelector(".character-rename").onclick = () =>
       openProfileDialog("ren", id);
     const remove = row.querySelector(".character-delete");
