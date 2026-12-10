@@ -33,6 +33,8 @@ import {
   RECENT_ONE_TIME_LIMIT,
   WIKI_S,
   autoWiki,
+  builtinDefinitions,
+  defaultTask,
   clearTask,
   fixUrl,
   isComplete,
@@ -1372,6 +1374,7 @@ function openEdit(k, t, isNew = false) {
   $("entryTitle").textContent = adding ? "Add entry" : "Edit entry";
   $("eSave").textContent = adding ? "Add entry" : "Save entry";
   $("eDuplicate").hidden = adding;
+  $("eRestoreDefaults").hidden = adding || !builtinDefinitions.has(t.builtinId);
   $("openActivityCatalogue").hidden = !adding || !!t.name;
   draftSubs = subs(t).map((s) => ({ ...s }));
   $("eMulti").checked = !!draftSubs.length;
@@ -1541,6 +1544,7 @@ function initializeTrackerEditing() {
           .filter((s) => s.name.trim())
           .map((s) => ({
             id: s.id,
+            ...(s.catalogueId ? { catalogueId: s.catalogueId } : {}),
             name: s.name.trim(),
             note: (s.note || "").trim(),
           }))
@@ -1585,6 +1589,32 @@ function initializeTrackerEditing() {
       render();
     }
   };
+  $("eRestoreDefaults").onclick = () => {
+    if (
+      !editedTask ||
+      adding ||
+      vacationActive() ||
+      !isTaskEditable(editedTask)
+    )
+      return;
+    const definition = builtinDefinitions.get(editedTask.builtinId);
+    if (!definition) return;
+    const defaults = defaultTask(definition);
+    const existing = new Map(
+      subs(editedTask).map((child) => [child.catalogueId, child]),
+    );
+    draftSubs = defaults.subs.map((child) => ({
+      ...child,
+      id: existing.get(child.catalogueId)?.id || child.id,
+    }));
+    $("eN").value = defaults.name;
+    $("eU").value = defaults.url;
+    $("eT").value = defaults.note;
+    $("eW").value = defaults.wiki;
+    $("eMulti").checked = !!draftSubs.length;
+    drawSubs();
+    updateEntryDuplicateHint();
+  };
   $("eDuplicate").onclick = () => {
     if (!editedTask || adding || !isTaskEditable(editedTask)) return;
     const copy = {
@@ -1595,7 +1625,7 @@ function initializeTrackerEditing() {
       note: $("eT").value,
       wiki: $("eW").value,
       subs: $("eMulti").checked
-        ? draftSubs.map((s) => ({ ...s, id: uid() }))
+        ? draftSubs.map(({ name, note }) => ({ name, note, id: uid() }))
         : [],
     };
     const priority = normalizePriority($("ePriority").value);

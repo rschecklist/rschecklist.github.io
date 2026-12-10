@@ -15,6 +15,7 @@ import { vacationActive } from "../core/resets.js";
 import {
   allocateId,
   autoWiki,
+  defaultTask,
   normalizePriority,
   reservedProfileEntryIds,
   subs,
@@ -188,7 +189,12 @@ function plan(profile, fresh, value) {
     const definition = builtins.get(builtinId);
     profile.tasks[cycle].push({
       id: allocateId(reserved),
-      ...(builtinId ? { builtinId } : {}),
+      ...(builtinId
+        ? {
+            builtinId,
+            catalogueBaseline: defaultTask(definition).catalogueBaseline,
+          }
+        : {}),
       name,
       url: safeURL(definition?.url || ""),
       wiki:

@@ -483,11 +483,10 @@ const INITIAL_BUILTIN_IDS = Object.values(INITIAL_DEFAULTS)
   .flat()
   .map(({ builtinId }) => builtinId);
 
-// Add new tasks here. Keep an existing builtinId when renaming or moving a task.
 const DEFAULTS = {
-  daily: [...INITIAL_DEFAULTS.daily],
-  weekly: [...INITIAL_DEFAULTS.weekly],
-  monthly: [...INITIAL_DEFAULTS.monthly],
+  daily: structuredClone(INITIAL_DEFAULTS.daily),
+  weekly: structuredClone(INITIAL_DEFAULTS.weekly),
+  monthly: structuredClone(INITIAL_DEFAULTS.monthly),
 };
 
 // Reset times are UTC. Weekly resets Wednesday 00:00 UTC, monthly on the 1st.
@@ -538,24 +537,41 @@ const CYCLES = {
   },
 };
 
-const DEFAULT_SUBS = {
+const INITIAL_DEFAULT_SUBS = {
   "god-statues": [
-    ["Taverley"],
-    ["Falador"],
-    ["Canifis"],
-    ["Yanille"],
-    ["Prifddinas"],
+    ["taverley", "Taverley"],
+    ["falador", "Falador"],
+    ["canifis", "Canifis"],
+    ["yanille", "Yanille"],
+    ["prifddinas", "Prifddinas"],
   ],
-  "broad-arrowheads": [["Taverley"], ["Lumbridge"]],
-  "herblore-shop-run": [["Taverley"], ["Prifddinas"], ["Granny Rowan"]],
+  "broad-arrowheads": [
+    ["taverley", "Taverley"],
+    ["lumbridge", "Lumbridge"],
+  ],
+  "herblore-shop-run": [
+    ["taverley", "Taverley"],
+    ["prifddinas", "Prifddinas"],
+    ["granny-rowan", "Granny Rowan"],
+  ],
   "rune-shop-run": [
-    ["Mage Bank"],
-    ["Wizards’ Guild"],
-    ["Lunar Isle"],
-    ["Mage of Zamorak"],
-    ["Pest Control"],
-    ["Ali’s Discount Wares", "After The Feud"],
+    ["mage-bank", "Mage Bank"],
+    ["wizards-guild", "Wizards’ Guild"],
+    ["lunar-isle", "Lunar Isle"],
+    ["mage-of-zamorak", "Mage of Zamorak"],
+    ["pest-control", "Pest Control"],
+    ["ali-s-discount-wares", "Ali’s Discount Wares", "After The Feud"],
   ],
 };
 
-export { CYCLES, DEFAULTS, DEFAULT_SUBS, INITIAL_BUILTIN_IDS, WARN_MS };
+const DEFAULT_SUBS = structuredClone(INITIAL_DEFAULT_SUBS);
+
+export {
+  CYCLES,
+  DEFAULTS,
+  DEFAULT_SUBS,
+  INITIAL_BUILTIN_IDS,
+  INITIAL_DEFAULTS,
+  INITIAL_DEFAULT_SUBS,
+  WARN_MS,
+};

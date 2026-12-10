@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "9d45eb6e6ce4f2cc5cf3895f920917f2c906c28f2fc7235d1aa092fee3722f73";
+  "581ebd48a18bd3233d697e8bad4cceec6de826c2c18114de7a5c83997ae4b836";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -28,7 +28,7 @@ const ASSETS = {
     "text": false
   },
   "core/migrations.js": {
-    "sha256": "773d9680a45d418c7aa368ab5f7cbff50cbbc96a5deb071c6585a9da8fdb7c67",
+    "sha256": "c84c3120f77df7ddcf5e01b7e44a44e896606063c4bc6c6e2be8bd62491719f6",
     "text": true
   },
   "core/resets.js": {
@@ -48,7 +48,7 @@ const ASSETS = {
     "text": true
   },
   "core/tasks.js": {
-    "sha256": "48045969621684e2e0b98ea5a90b2c6c35f32d3cc4fb6017c9f06004c0127b71",
+    "sha256": "3373aff9c540a075072cee9a1e8b4902d21ef0cac86dcd9df72598140e9d58e2",
     "text": true
   },
   "core/urls.js": {
@@ -64,7 +64,7 @@ const ASSETS = {
     "text": true
   },
   "data/defaults.js": {
-    "sha256": "b3b344805ecafce1d78f0cc44a5cd5acdb875ea37eccd48cb3f85f79a1f0fa3b",
+    "sha256": "e2051ea90cf62aa2c66f40118279f74e9bc69c43807a15ea9667427ce44dcede",
     "text": true
   },
   "features/activity-catalogue.js": {
@@ -76,7 +76,7 @@ const ASSETS = {
     "text": true
   },
   "features/checklist-templates.js": {
-    "sha256": "8c0043b6b4a7bf5a648731a64bd3753de731968f1703dbbfb627ee933a6dc38c",
+    "sha256": "bf88323d30b77a9563206a2f8146ca3d70abf1e11f536bd688bb7ee083e544c9",
     "text": true
   },
   "features/cloud-entry.js": {
@@ -132,7 +132,7 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "f00d161d57b856ccd29ed1c1f3e6008121df1db9197259c1855db7f7cbe19b05",
+    "sha256": "4581918defbd94c771788b6cef49f10c065f2cace22a5a501a455761be91cc22",
     "text": true
   },
   "features/vacation.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "4f1aac8aedb514ff5c81c6dc468567c8ac8db44d0b198eeb14dc44a645d5b30e",
+    "sha256": "e75e50a050ceed1e3f0ebccc9682b3003751bf3287464ae619242ef0248cf8c2",
     "text": true
   },
   "manifest.webmanifest": {

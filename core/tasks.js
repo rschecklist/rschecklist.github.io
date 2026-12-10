@@ -63,7 +63,8 @@ function allocateId(reserved, base = uid()) {
 function defaultSubs(builtinId, nextId = uid) {
   return (
     Object.hasOwn(DEFAULT_SUBS, builtinId) ? DEFAULT_SUBS[builtinId] : []
-  ).map(([name, note]) => ({
+  ).map(([catalogueId, name, note]) => ({
+    catalogueId,
     id: nextId(),
     name,
     note: note || "",
@@ -85,7 +86,7 @@ function reservedProfileEntryIds(profile) {
 }
 
 function defaultTask(definition, nextId = uid) {
-  return {
+  const task = {
     id: nextId(),
     builtinId: definition.builtinId,
     name: definition.name,
@@ -97,6 +98,22 @@ function defaultTask(definition, nextId = uid) {
         : autoWiki(definition.name),
     hidden: false,
     subs: defaultSubs(definition.builtinId, nextId),
+  };
+  task.catalogueBaseline = catalogueSnapshot(task);
+  return task;
+}
+
+function catalogueSnapshot(task) {
+  return {
+    name: task.name,
+    url: task.url || "",
+    note: task.note || "",
+    wiki: task.wiki || "",
+    subs: subs(task).map(({ catalogueId, name, note }) => ({
+      catalogueId,
+      name,
+      note,
+    })),
   };
 }
 
@@ -187,6 +204,8 @@ export {
   allocateId,
   autoWiki,
   defaultTask,
+  builtinDefinitions,
+  catalogueSnapshot,
   fixUrl,
   getPresetDefinitions,
   getPresetTasks,
