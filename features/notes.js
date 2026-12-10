@@ -64,6 +64,12 @@ function createNotesEditor({
     const items = [...noteItems()].sort(
       (a, b) => Number(!!b.pin) - Number(!!a.pin),
     );
+    const count = items.length;
+    $("notesOwner").hidden = count === 0;
+    $("notesOwner").textContent = count
+      ? `${count} ${count === 1 ? "note" : "notes"}`
+      : "";
+    $("noteNew").hidden = count === 0;
     for (const n of items) {
       const text = noteText(n.html);
       if (!(String(n.title || "") + " " + text).toLowerCase().includes(q))
@@ -79,9 +85,10 @@ function createNotesEditor({
     if (!host.children.length) {
       const empty = document.createElement("div");
       empty.className = "page-empty notes-empty";
-      empty.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg><strong role="status">${term ? `No notes match &#8220;${esc(term)}&#8221;` : "No notes yet"}</strong>${term ? '<button type="button">Clear search</button>' : "<span>Create your first note to get started.</span>"}`;
+      empty.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg><strong role="status">${count && term ? `No notes match &#8220;${esc(term)}&#8221;` : "No notes yet"}</strong>${count && term ? '<button type="button">Clear search</button>' : '<button type="button" class="note-empty-new">New note</button>'}`;
       host.append(empty);
-      if (term) empty.querySelector("button").onclick = clearNoteSearch;
+      empty.querySelector("button").onclick =
+        count && term ? clearNoteSearch : newNote;
     }
   }
   function syncNotesView() {
@@ -101,7 +108,6 @@ function createNotesEditor({
     const n = selectedNote();
     $("notesBoard").hidden = !!n;
     $("noteEditor").hidden = !n;
-    $("notesOwner").textContent = noteItems().length + " notes";
     if (!n) {
       drawNoteCards();
       return;

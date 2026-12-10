@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "92a6884b15e13055bf37b6f649488fd8ae397f4f7e5704b7ea50ab30f2e44520";
+  "295b038789651109be9ecce0d44bd916bfc78499fc08f5323b90383bbf701f2b";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -108,7 +108,7 @@ const ASSETS = {
     "text": true
   },
   "features/notes.js": {
-    "sha256": "b6c9e7464bd27a58c054c9995caae4927b08adae85b1322d77e1bf8f79e0e508",
+    "sha256": "5216d74fde6e02b1ca51bb50a7c69af3299f221cc5f3ae9b224f01a1e2ea8a6c",
     "text": true
   },
   "features/notifications.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "a8f7c14e20cd1f9308a68f0466d335f00a825463e9b6877a756c7cf54f8d6a5a",
+    "sha256": "2bd13c0ba5682f0d2bce7c93db3ef9cea84cae5c6b33f6ffe73e3eac2463063d",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "b3a05b503c4c25e4fca94b02188fb670afeb263108faa77e82f4ab1aab813f37",
+    "sha256": "c173fdce104585bf5a9e732e3c4494a1b67551878681e7b3b9b757a41e8fb96f",
     "text": true
   },
   "ui/dates.js": {

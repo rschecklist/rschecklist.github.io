@@ -4745,6 +4745,7 @@ body:has(#appUpdate:not([hidden])) #workspace {
 #searchReset,
 #quickLinks #linkManage,
 #app .empty-state button,
+#oneTimeAdd,
 #addFirstTask,
 #notesPage .notes-empty button,
 #notesPage #noteNew,
@@ -4764,9 +4765,11 @@ body:has(#appUpdate:not([hidden])) #workspace {
 }
 
 #notesPage #noteNew,
+#notesPage .note-empty-new,
 #notesPage .note-actions button,
 #notesPage .note-toolbar button,
-#app .empty-state button {
+#app .empty-state button,
+#oneTimeAdd {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
@@ -4785,7 +4788,8 @@ body:has(#appUpdate:not([hidden])) #workspace {
   cursor: default;
 }
 
-#app .empty-state button:hover:not(:disabled) {
+#app .empty-state button:hover:not(:disabled),
+#oneTimeAdd:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -4812,6 +4816,7 @@ body:has(#appUpdate:not([hidden])) #workspace {
   pointer-events: none;
 }
 
+#notesPage .note-empty-new:hover,
 #notesPage #noteNew:hover,
 #notesPage .note-actions button:hover,
 #notesPage .note-toolbar button:hover {
@@ -5167,38 +5172,19 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   background: var(--surface);
 }
 
-#oneTimeAdd {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--accent);
-}
-
-#oneTimeAdd:hover:not(:disabled) {
-  background: var(--surface);
-}
-
 #oneTimeEmpty {
   min-height: 0;
   padding: 18px 12px;
 }
 
-#oneTimeEmpty #oneTimeAdd {
-  padding-inline: 12px;
-  border-color: var(--line);
-  background: var(--surface);
+#oneTimeList + #oneTimeAdd {
+  margin-top: 10px;
 }
 
-#oneTimeEmpty #oneTimeAdd:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-
-#oneTimeList:not(:empty) + #oneTimeAdd {
-  margin-top: 6px;
+#oneTimeAdd svg {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
 }
 
 #oneTimeRecent {
@@ -5254,7 +5240,7 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   text-align: start;
 }
 
-#oneTimeContent:has(#oneTimeRecent:not([hidden])) #oneTimeEmpty svg {
+#oneTimeContent:has(#oneTimeRecent:not([hidden])) #oneTimeEmpty > svg {
   display: none;
 }
 
