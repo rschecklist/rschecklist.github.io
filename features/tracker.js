@@ -98,7 +98,9 @@ function wikiBtn(t) {
 const priorityLabel = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
 const rankOf = (k, t) =>
-  checklist.doneLast && isComplete(activeProfileData.done[k], t.id) ? 1 : 0;
+  checklist.doneLast !== false && isComplete(activeProfileData.done[k], t.id)
+    ? 1
+    : 0;
 
 function setParent(task, done, checked) {
   setTaskCompletion(task, done, checked, activeTrackerView().openShopRuns);

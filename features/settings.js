@@ -112,7 +112,7 @@ const trackerDisplayDefaults = {
 };
 
 function syncView() {
-  $("dlast").checked = !!checklist.doneLast;
+  $("dlast").checked = checklist.doneLast !== false;
 }
 
 function initializeSettings() {

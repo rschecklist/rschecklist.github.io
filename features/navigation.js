@@ -143,7 +143,7 @@ function syncSidebar() {
   const filtersActive = !!(
     showingAnyHidden ||
     checklist.hideDone ||
-    checklist.doneLast ||
+    checklist.doneLast !== false ||
     priorityFilter !== "all" ||
     prioritySort
   );
@@ -176,7 +176,7 @@ function resetTrackerFilters() {
   prioritySort = false;
   if (
     checklist.hideDone ||
-    checklist.doneLast ||
+    checklist.doneLast !== false ||
     Object.keys(CYCLES).some((cycle) => activeProfileData.showHidden[cycle])
   ) {
     for (const cycle of Object.keys(CYCLES))
