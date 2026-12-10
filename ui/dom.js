@@ -86,7 +86,69 @@ function initializeNotice() {
   window.rsNotice = showNotice;
 }
 
+function initializeTooltips() {
+  const tooltip = document.createElement("div");
+  tooltip.className = "graphite-tooltip";
+  tooltip.setAttribute("aria-hidden", "true");
+  tooltip.hidden = true;
+  let target;
+  let label;
+  let timer;
+  const hide = () => {
+    clearTimeout(timer);
+    tooltip.hidden = true;
+    if (target && !target.hasAttribute("title")) target.title = label;
+    target = null;
+  };
+  const show = (element) => {
+    if (target?.contains(element)) return;
+    const control = element.closest?.(
+      "button[title], a[title], summary[title]",
+    );
+    if (control === target) return;
+    hide();
+    if (
+      !control ||
+      control.closest("#oneTime, #oneTimeDialog") ||
+      control.disabled ||
+      !control.title ||
+      !control.hasAttribute("aria-label")
+    )
+      return;
+    target = control;
+    label = control.title;
+    control.removeAttribute("title");
+    timer = setTimeout(() => {
+      if (!control.isConnected || !control.getClientRects().length)
+        return hide();
+      (control.closest("dialog") || document.body).append(tooltip);
+      tooltip.textContent = label;
+      tooltip.hidden = false;
+      const rect = control.getBoundingClientRect();
+      const width = tooltip.offsetWidth;
+      const height = tooltip.offsetHeight;
+      tooltip.style.left = `${Math.max(8, Math.min(rect.left + (rect.width - width) / 2, innerWidth - width - 8))}px`;
+      tooltip.style.top = `${rect.top >= height + 12 ? rect.top - height - 6 : rect.bottom + 6}px`;
+    }, 450);
+  };
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType !== "touch") show(event.target);
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (target && !target.contains(event.relatedTarget)) hide();
+  });
+  document.addEventListener("focusin", (event) => show(event.target));
+  document.addEventListener("focusout", hide);
+  document.addEventListener("pointerdown", hide);
+  document.addEventListener("scroll", hide, true);
+  window.addEventListener("resize", hide);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hide();
+  });
+}
+
 function initializeDialogDismissal() {
+  initializeTooltips();
   // Dismiss modal dialogs only when a pointer gesture starts and ends outside.
   document.querySelectorAll("dialog").forEach((d) => {
     let outsideStart = false;
@@ -100,6 +162,10 @@ function initializeDialogDismissal() {
           e.clientY > r.bottom)
       );
     };
+    d.addEventListener("cancel", (event) => {
+      if (d.hasAttribute("data-first-setup") || d.hasAttribute("data-busy"))
+        event.preventDefault();
+    });
     d.addEventListener("pointerdown", (e) => {
       outsideStart = outside(e);
     });

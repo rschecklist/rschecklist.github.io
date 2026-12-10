@@ -6003,3 +6003,32 @@ body.compact
     min-height: 44px;
   }
 }
+
+body.compact #app button.info {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  min-height: 0;
+  line-height: inherit;
+  color: var(--muted);
+}
+
+body.compact #app button.info:hover {
+  color: var(--accent);
+}
+
+.graphite-tooltip {
+  position: fixed;
+  z-index: 10000;
+  max-width: calc(100vw - 16px);
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}

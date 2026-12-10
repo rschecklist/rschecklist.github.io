@@ -82,16 +82,18 @@ function initializeActivityCatalogue({ render, undo }) {
     $("activityCatalogueEmpty").hidden = rows.length > 0;
   }
 
-  $("openActivityCatalogue").onclick = () => {
+  function openCatalogue(cycle = "") {
     if (vacationActive() || saving) return;
     profileId = checklist.current;
-    search.value = section.value = filter.value = "";
+    search.value = filter.value = "";
+    section.value = cycle;
     error.textContent = status.textContent = "";
     undoButton.hidden = true;
     renderCatalogue();
     list.scrollTop = 0;
     dialog.showModal();
-  };
+  }
+  $("openActivityCatalogue").onclick = () => openCatalogue();
   search.oninput =
     section.onchange =
     filter.onchange =
@@ -182,6 +184,7 @@ function initializeActivityCatalogue({ render, undo }) {
       saving = false;
     }
   };
+  return openCatalogue;
 }
 
 export { initializeActivityCatalogue };

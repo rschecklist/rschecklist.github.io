@@ -75,6 +75,7 @@ import {
 } from "../ui/dom.js";
 
 let recurringTaskDrag;
+let openCatalogue;
 let completionCycle;
 let lastCompletedTask = null;
 let editingCycle;
@@ -503,7 +504,7 @@ function createRecurringTaskRow(
   const entryLink = task.url
     ? `<a href="${esc(task.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`
     : "";
-  row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<span class="info" title="Show notes">ⓘ</span><span class="note">${esc(task.note)}</span>` : ""}</span>
+  row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button><span class="note">${esc(task.note)}</span>` : ""}</span>
     <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(task)}<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
   const nameContainer = row.querySelector(".n");
   const availability = taskAvailability(task, now);
@@ -567,7 +568,14 @@ function createRecurringTaskRow(
       return true;
     });
   const noteToggle = row.querySelector(".info");
-  if (noteToggle) noteToggle.onclick = () => row.classList.toggle("open");
+  if (noteToggle)
+    noteToggle.onclick = () => {
+      const expanded = row.classList.toggle("open");
+      noteToggle.setAttribute("aria-expanded", String(expanded));
+      const text = expanded ? "Hide notes" : "Show notes";
+      noteToggle.title = text;
+      noteToggle.setAttribute("aria-label", text);
+    };
   row.querySelector(".hd").onclick = () => {
     task.hidden = !task.hidden;
     saveTracker();
@@ -605,7 +613,7 @@ function createRecurringTaskRow(
   };
   const menu = document.createElement("details");
   menu.className = "activity-row-menu";
-  menu.innerHTML = `<summary aria-label="Actions for ${esc(task.name)}">⋯</summary><div><button type="button" data-edit>Edit</button><button type="button" data-hide>${task.hidden ? "Show" : "Hide"}</button><hr /><button type="button" data-delete data-destructive>Delete</button></div>`;
+  menu.innerHTML = `<summary title="Activity actions" aria-label="Actions for ${esc(task.name)}">⋯</summary><div><button type="button" data-edit>Edit</button><button type="button" data-hide>${task.hidden ? "Show" : "Hide"}</button><hr /><button type="button" data-delete data-destructive>Delete</button></div>`;
   for (const [action, selector] of [
     ["edit", ".en"],
     ["hide", ".hd"],
@@ -613,6 +621,7 @@ function createRecurringTaskRow(
   ])
     menu.querySelector(`[data-${action}]`).onclick = () => {
       menu.open = false;
+      menu.querySelector("summary").focus({ preventScroll: true });
       row.querySelector(selector).click();
     };
   if (!editable) menu.querySelector("[data-edit]").textContent = "Set priority";
@@ -927,9 +936,11 @@ function renderRecurringSection(
     const message = document.createElement("span"),
       action = document.createElement("button");
     action.type = "button";
-    if (!tasks.length) {
-      message.textContent = `No ${cycleKey} tasks yet`;
-      action.hidden = true;
+    if (!tasks.length || (hiddenCount && !showHidden && !visibleTasks.length)) {
+      message.textContent = `No ${cycleKey} activities yet`;
+      action.textContent = "Add activity";
+      action.disabled = locked;
+      action.onclick = () => openCatalogue(cycleKey);
     } else if (
       priorityFilter !== "all" ||
       (!editMode && checklist.hideDone && visibleTasks.length)
@@ -938,15 +949,6 @@ function renderRecurringSection(
       action.textContent = "Clear Filters";
       action.dataset.viewAction = "";
       action.onclick = resetTrackerFilters;
-    } else if (hiddenCount && !showHidden) {
-      message.textContent = "All entries are hidden";
-      action.textContent = "Show hidden entries";
-      action.dataset.viewAction = "";
-      action.onclick = () => {
-        activeProfileData.showHidden[cycleKey] = true;
-        save({ preserveUndo: true });
-        render();
-      };
     } else {
       message.textContent = "No entries in this view";
       action.hidden = true;
@@ -1025,9 +1027,18 @@ function render(now = new Date()) {
     return;
   }
   const focused = document.activeElement;
-  const focusedRow = focused?.matches(".dc")
-    ? focused.closest("li[data-task-id]")
-    : null;
+  const focusedRow = focused?.closest("section[data-k] li[data-task-id]");
+  const focusSelector = [
+    ".dc",
+    ".sc",
+    ".info",
+    ".wk",
+    ".subparentlink",
+    ".activity-row-menu summary",
+    ".en",
+    ".hd",
+    ".del",
+  ].find((selector) => focused?.matches(selector));
   const focusedSection = focusedRow?.closest('section[id^="tracker-"]');
   document.body.classList.add("compact");
   syncQuickActions();
@@ -1204,12 +1215,21 @@ function render(now = new Date()) {
   if (focusedSection && document.activeElement === document.body && !locked) {
     const section = $(focusedSection.id);
     const taskId = CSS.escape(focusedRow.dataset.taskId);
-    const control =
-      section?.querySelector(`[data-task-id="${taskId}"] .dc`) ||
-      section?.querySelector("[data-task-id] .dc") ||
-      section?.querySelector(".h2c");
-    if (control && !control.closest("[hidden]"))
-      control.focus({ preventScroll: true });
+    const row = section?.querySelector(`[data-task-id="${taskId}"]`);
+    const candidates = [
+      focusSelector && row?.querySelector(focusSelector),
+      row?.querySelector(".dc"),
+      section?.querySelector("[data-task-id] .dc"),
+      section?.querySelector(".h2c"),
+    ];
+    const control = candidates.find(
+      (element) =>
+        element &&
+        !element.disabled &&
+        !element.closest("[hidden], [inert]") &&
+        element.getClientRects().length,
+    );
+    control?.focus({ preventScroll: true });
   }
 }
 
@@ -1497,7 +1517,7 @@ function applyBulk(message, change) {
 const entryCount = (count) => count + (count === 1 ? " entry" : " entries");
 
 function initializeTrackerEditing() {
-  initializeActivityCatalogue({ render, undo: undoChange });
+  openCatalogue = initializeActivityCatalogue({ render, undo: undoChange });
   mobileTouch = matchMedia("(pointer: coarse)");
   $("eMulti").onchange = () => {
     if ($("eMulti").checked && !draftSubs.length)
