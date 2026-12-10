@@ -485,7 +485,11 @@ const INITIAL_BUILTIN_IDS = Object.values(INITIAL_DEFAULTS)
 
 const DEFAULTS = {
   daily: structuredClone(INITIAL_DEFAULTS.daily),
-  weekly: structuredClone(INITIAL_DEFAULTS.weekly),
+  weekly: structuredClone(INITIAL_DEFAULTS.weekly).map((definition) =>
+    definition.builtinId === "thalmunds-wares"
+      ? { ...definition, editable: true }
+      : definition,
+  ),
   monthly: structuredClone(INITIAL_DEFAULTS.monthly),
 };
 
