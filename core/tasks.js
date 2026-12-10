@@ -1,4 +1,4 @@
-import { DEFAULTS, DEFAULT_SUBS } from "../data/defaults.js";
+import { CYCLES, DEFAULTS, DEFAULT_SUBS } from "../data/defaults.js";
 import { safeURL } from "./urls.js";
 
 const builtinDefinitions = new Map(
@@ -21,12 +21,43 @@ const WEEKDAY_NAMES = [
   "Saturday",
 ];
 
-export function taskAvailability(task, now = new Date()) {
-  const days = builtinDefinitions.get(task.builtinId)?.availableDays;
-  if (!Array.isArray(days) || !days.length) return null;
+export function normalizeAvailableDays(value) {
+  return Array.isArray(value)
+    ? [
+        ...new Set(
+          value.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6),
+        ),
+      ].sort((a, b) => a - b)
+    : [];
+}
+
+export function taskAvailability(task, now = new Date(), cycleKey) {
+  const days = normalizeAvailableDays(
+    task.builtinId
+      ? builtinDefinitions.get(task.builtinId)?.availableDays
+      : cycleKey === "weekly"
+        ? task.availableDays
+        : [],
+  );
+  if (!days.length) return null;
+  const today = now.getUTCDay();
+  const available = days.includes(today);
+  const offset = Math.min(...days.map((day) => (day - today + 7) % 7));
+  const next = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() + offset,
+  );
+  const cycle = CYCLES[cycleKey];
+  const lastReset = cycle?.last(now);
+  const afterReset = !!cycle && next >= cycle.next(lastReset);
+  const expired =
+    !available && days.length === 1 && afterReset && next - 6048e5 >= lastReset;
   return {
-    available: days.includes(now.getUTCDay()),
-    label: days.map((day) => WEEKDAY_NAMES[day]).join(", "),
+    available,
+    expired,
+    tomorrow: offset === 1,
+    label: WEEKDAY_NAMES[(today + offset) % 7],
   };
 }
 

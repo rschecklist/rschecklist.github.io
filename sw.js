@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "26d84fb624c24db676a09127bff68e16c6a4d10c44bd5a76860fdaf0fcad85e2";
+  "dd95fbe17195d49f57d4f95896f67c95d9844067808683c825dbbffa077e5f84";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -48,7 +48,7 @@ const ASSETS = {
     "text": true
   },
   "core/tasks.js": {
-    "sha256": "3373aff9c540a075072cee9a1e8b4902d21ef0cac86dcd9df72598140e9d58e2",
+    "sha256": "2ffaccb87d78555021479e9fc7b2560c06182862c594ca81341b8eabc4f51a12",
     "text": true
   },
   "core/urls.js": {
@@ -56,7 +56,7 @@ const ASSETS = {
     "text": true
   },
   "core/validation.js": {
-    "sha256": "251bfba6ddb7b74a4d1fa7558b7c5694f9cf842a648e69e030b26dc6eefa73e9",
+    "sha256": "cb597526c7c349f0e0af676492ca294ced128b92d50d748090ab9936d2e560da",
     "text": true
   },
   "data/config.js": {
@@ -76,7 +76,7 @@ const ASSETS = {
     "text": true
   },
   "features/checklist-templates.js": {
-    "sha256": "bf88323d30b77a9563206a2f8146ca3d70abf1e11f536bd688bb7ee083e544c9",
+    "sha256": "d3af459eb5e83ca164bce35736cb6eb5b57c701c5662bdd6a9355d3399757453",
     "text": true
   },
   "features/cloud-entry.js": {
@@ -112,7 +112,7 @@ const ASSETS = {
     "text": true
   },
   "features/notifications.js": {
-    "sha256": "b0cdd0e4f0ffa4b84c697d6fe55efb94e3cac93b2d3c3ebf0fd8e07683659abe",
+    "sha256": "7ddb0a993be3ea5f45dc61a3e4bc3db31050073170ed6784753f010a68caf936",
     "text": true
   },
   "features/profiles.js": {
@@ -132,7 +132,7 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "3b90a36b53174b42307ba1ae8483f29db0f84590e26373d8602a8cc0b3d98a18",
+    "sha256": "22de3d206562a912e42a8c80c5aa37328c798965664de81b4f3b085bb4842331",
     "text": true
   },
   "features/vacation.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "d8926ba7411f75d8b2378e67d179caa7dd4277dc37bfac9dcc751e5354eb5f2d",
+    "sha256": "41bcf938cb6242d64b5509c4d30fd989718098cccf55e46236a78fdf1d6f550a",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "80cfb378043089f1243ce9ed603145ec43ffd7b917ec9689baa5efdf5721d3b8",
+    "sha256": "027c0adee76d0eda8c733d44d91be06c73249c3420430a0f10b93bcd95b6c947",
     "text": true
   },
   "ui/dates.js": {

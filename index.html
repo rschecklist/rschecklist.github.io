@@ -1238,6 +1238,78 @@
             </button>
             <label for="eT">Notes (optional)</label
             ><textarea id="eT"></textarea>
+            <div id="eAvailability" hidden>
+              <label class="multioption availability-toggle">
+                <input
+                  type="checkbox"
+                  id="eAvailabilityMode"
+                  aria-controls="eAvailabilityDays"
+                />
+                Restrict availability to specific days
+              </label>
+              <fieldset id="eAvailabilityDays" hidden>
+                <legend>Weekdays (UTC)</legend>
+                <div class="availability-days">
+                  <button
+                    type="button"
+                    data-day="1"
+                    aria-label="Monday"
+                    aria-pressed="false"
+                  >
+                    Mon
+                  </button>
+                  <button
+                    type="button"
+                    data-day="2"
+                    aria-label="Tuesday"
+                    aria-pressed="false"
+                  >
+                    Tue
+                  </button>
+                  <button
+                    type="button"
+                    data-day="3"
+                    aria-label="Wednesday"
+                    aria-pressed="false"
+                  >
+                    Wed
+                  </button>
+                  <button
+                    type="button"
+                    data-day="4"
+                    aria-label="Thursday"
+                    aria-pressed="false"
+                  >
+                    Thu
+                  </button>
+                  <button
+                    type="button"
+                    data-day="5"
+                    aria-label="Friday"
+                    aria-pressed="false"
+                  >
+                    Fri
+                  </button>
+                  <button
+                    type="button"
+                    data-day="6"
+                    aria-label="Saturday"
+                    aria-pressed="false"
+                  >
+                    Sat
+                  </button>
+                  <button
+                    type="button"
+                    data-day="0"
+                    aria-label="Sunday"
+                    aria-pressed="false"
+                  >
+                    Sun
+                  </button>
+                </div>
+                <p id="eAvailabilityError" class="field-error" role="alert"></p>
+              </fieldset>
+            </div>
             <label class="multioption"
               ><input type="checkbox" id="eMulti" /> Shop run / Multiple
               entries</label

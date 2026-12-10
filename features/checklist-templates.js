@@ -17,6 +17,7 @@ import {
   autoWiki,
   defaultTask,
   normalizePriority,
+  normalizeAvailableDays,
   reservedProfileEntryIds,
   subs,
 } from "../core/tasks.js";
@@ -75,7 +76,19 @@ function validate(raw) {
       if (builtinId && ids.has(builtinId))
         throw new Error("Duplicate built-in activity in checklist.");
       if (builtinId) ids.add(builtinId);
+      const days = builtinId ? [] : normalizeAvailableDays(entry.availableDays);
+      if (
+        !builtinId &&
+        entry.availableDays !== undefined &&
+        (!Array.isArray(entry.availableDays) ||
+          !days.length ||
+          entry.availableDays.some((day) => !days.includes(day)))
+      )
+        throw new Error("Invalid activity availability.");
       return {
+        ...(entry.cycle === "weekly" && days.length
+          ? { availableDays: days }
+          : {}),
         cycle: entry.cycle,
         builtinId,
         name: text(entry.name, 250),
@@ -102,6 +115,11 @@ function exportTemplate() {
           builtinId: task.builtinId,
           name: task.name,
           priority: normalizePriority(task.priority),
+          ...(cycle === "weekly" &&
+          !task.builtinId &&
+          task.availableDays?.length
+            ? { availableDays: task.availableDays }
+            : {}),
           subs: subs(task).map(({ name }) => name),
         })),
     );
@@ -204,6 +222,9 @@ function plan(profile, fresh, value) {
       note: "",
       hidden: false,
       ...(priority === "none" ? {} : { priority }),
+      ...(cycle === "weekly" && !builtinId && entry.availableDays?.length
+        ? { availableDays: entry.availableDays }
+        : {}),
       subs: entry.subs.map((subtaskName) => ({
         id: allocateId(reserved),
         name: subtaskName,

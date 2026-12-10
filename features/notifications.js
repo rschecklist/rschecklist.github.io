@@ -59,8 +59,8 @@ function remindAvailability(now) {
   for (const [cycle, tasks] of Object.entries(activeProfileData.tasks)) {
     for (const task of tasks) {
       if (task.hidden || activeProfileData.done[cycle][task.id]) continue;
-      if (!taskAvailability(task, now)?.available) continue;
-      const key = `${KEY}.availability.${checklist.current}.${task.builtinId}`;
+      if (!taskAvailability(task, now, cycle)?.available) continue;
+      const key = `${KEY}.availability.${checklist.current}.${task.builtinId || `custom.${task.id}`}`;
       if (availabilityReminders.get(key) === day) continue;
       availabilityReminders.set(key, day);
       try {

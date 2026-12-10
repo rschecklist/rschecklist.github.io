@@ -30,6 +30,7 @@ import {
 import {
   PRIORITIES,
   normalizePriority,
+  normalizeAvailableDays,
   RECENT_ONE_TIME_LIMIT,
   WIKI_S,
   autoWiki,
@@ -509,14 +510,17 @@ function createRecurringTaskRow(
   row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><span class="activity-name-line"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button>` : ""}</span>${task.note ? `<span class="note">${esc(task.note)}</span>` : ""}</span>
     <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(task)}<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
   const nameContainer = row.querySelector(".n");
-  const availability = taskAvailability(task, now);
+  const availability = taskAvailability(task, now, cycleKey);
   if (availability) {
     row.classList.toggle("activity-unavailable", !availability.available);
+    row.classList.toggle("activity-expired", availability.expired && !isDone);
     const status = document.createElement("span");
     status.className = "activity-availability";
     status.textContent = availability.available
       ? "Available today"
-      : `Available on ${availability.label}`;
+      : availability.tomorrow
+        ? "Available tomorrow"
+        : `Next available ${availability.label}`;
     nameContainer.insertBefore(status, nameContainer.querySelector(".note"));
   }
   const priority = normalizePriority(task.priority);
@@ -1366,6 +1370,19 @@ function openPriority(cycle, task) {
   dialog.showModal();
 }
 
+function availabilityButtons() {
+  return [...$("eAvailabilityDays").querySelectorAll("button[data-day]")];
+}
+
+function draftAvailability() {
+  if ($("eAvailability").hidden || !$("eAvailabilityMode").checked) return [];
+  return normalizeAvailableDays(
+    availabilityButtons()
+      .filter((button) => button.getAttribute("aria-pressed") === "true")
+      .map((button) => Number(button.dataset.day)),
+  );
+}
+
 function openEdit(k, t, isNew = false) {
   if (vacationActive() || !isTaskEditable(t)) return;
   editedTask = t;
@@ -1381,12 +1398,31 @@ function openEdit(k, t, isNew = false) {
   drawSubs();
   $("eN").value = t.name;
   $("ePriority").value = normalizePriority(t.priority);
+  const days =
+    t.builtinId || k !== "weekly"
+      ? []
+      : normalizeAvailableDays(t.availableDays);
+  $("eAvailability").hidden = !!t.builtinId || k !== "weekly";
+  $("eAvailabilityMode").checked = !!days.length;
+  $("eAvailabilityDays").hidden = !days.length;
+  $("eAvailabilityError").textContent = "";
+  for (const button of availabilityButtons())
+    button.setAttribute(
+      "aria-pressed",
+      String(days.includes(Number(button.dataset.day))),
+    );
   $("eU").value = t.url || "";
   $("eT").value = t.note || "";
   $("eW").value = t.wiki || "";
   $("eL").value = k;
   updateEntryDuplicateHint();
-  $("entryOptions").open = !!(t.url || t.wiki || t.note || draftSubs.length);
+  $("entryOptions").open = !!(
+    t.url ||
+    t.wiki ||
+    t.note ||
+    draftSubs.length ||
+    days.length
+  );
   $("dlgE").showModal();
 }
 
@@ -1458,6 +1494,7 @@ function moveTask(fk, id, tk, target, after = false) {
   if (i < 0 || (fk !== tk && !isTaskEditable(from[i]))) return;
   const [t] = from.splice(i, 1);
   if (fk !== tk) clearTask(t, activeProfileData.done[fk]);
+  if (tk !== "weekly") delete t.availableDays;
   const to = activeProfileData.tasks[tk],
     j = target ? to.findIndex((x) => x.id === target) : -1;
   to.splice(j < 0 ? to.length : j + Number(after), 0, t);
@@ -1532,11 +1569,41 @@ function initializeTrackerEditing() {
     drawSubs();
   };
   $("eN").addEventListener("input", updateEntryDuplicateHint);
-  $("eL").addEventListener("change", updateEntryDuplicateHint);
+  $("eL").addEventListener("change", () => {
+    updateEntryDuplicateHint();
+    $("eAvailability").hidden =
+      !!editedTask?.builtinId || $("eL").value !== "weekly";
+    $("eAvailabilityError").textContent = "";
+  });
+  $("eAvailabilityMode").onchange = () => {
+    $("eAvailabilityDays").hidden = !$("eAvailabilityMode").checked;
+    $("eAvailabilityError").textContent = "";
+  };
+  for (const button of availabilityButtons()) {
+    button.onclick = () => {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.getAttribute("aria-pressed") !== "true"),
+      );
+      $("eAvailabilityError").textContent = "";
+    };
+  }
   $("fE").onsubmit = (e) => {
     const n = $("eN").value.trim();
     if (vacationActive() || !editedTask || !isTaskEditable(editedTask) || !n) {
       e.preventDefault();
+      return;
+    }
+    const days = draftAvailability();
+    if (
+      !$("eAvailability").hidden &&
+      $("eAvailabilityMode").checked &&
+      !days.length
+    ) {
+      e.preventDefault();
+      $("entryOptions").open = true;
+      $("eAvailabilityError").textContent = "Select at least one weekday.";
+      availabilityButtons()[0].focus();
       return;
     }
     const next = $("eMulti").checked
@@ -1561,6 +1628,8 @@ function initializeTrackerEditing() {
     recordProfileUndo(adding ? "Entry added" : "Entry edited");
     for (const s of old) if (!next.some((x) => x.id === s.id)) delete d[s.id];
     editedTask.name = n;
+    if (days.length) editedTask.availableDays = days;
+    else delete editedTask.availableDays;
     const priority = normalizePriority($("ePriority").value);
     if (priority === "none") delete editedTask.priority;
     else editedTask.priority = priority;
@@ -1630,6 +1699,8 @@ function initializeTrackerEditing() {
     };
     const priority = normalizePriority($("ePriority").value);
     if (priority !== "none") copy.priority = priority;
+    const days = draftAvailability();
+    if (days.length) copy.availableDays = days;
     const target = $("eL").value;
     $("dlgE").close();
     openEdit(target, copy, true);
@@ -1780,6 +1851,7 @@ function initializeBulkActions() {
             (a) => a.id !== x.t.id,
           );
           clearTask(x.t, activeProfileData.done[x.k]);
+          if (tk !== "weekly") delete x.t.availableDays;
           activeProfileData.tasks[tk].push(x.t);
         });
       },

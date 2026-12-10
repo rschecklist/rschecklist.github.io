@@ -1,6 +1,7 @@
 import {
   allocateId,
   normalizePriority,
+  normalizeAvailableDays,
   fixUrl,
   isChecklistPreset,
   isComplete,
@@ -234,6 +235,10 @@ function cleanData(profile) {
         throw new Error("Invalid saved task");
       if (typeof task.builtinId !== "string" || !task.builtinId.trim())
         delete task.builtinId;
+      const days = normalizeAvailableDays(task.availableDays);
+      if (cycle !== "weekly" || task.builtinId || !days.length)
+        delete task.availableDays;
+      else task.availableDays = days;
       if (normalizePriority(task.priority) === "none") delete task.priority;
       task.url = fixUrl(String(task.url || ""));
       task.note = String(task.note || "");

@@ -5960,7 +5960,7 @@ body.compact
   margin-block: 0;
 }
 
-#app li.activity-unavailable :is(.activity-name-line > b, .subname) {
+#app li.activity-expired :is(.activity-name-line > b, .subname) {
   color: var(--muted);
   text-decoration: line-through;
 }
@@ -6151,5 +6151,67 @@ body.compact #app button.info:hover {
 @media (max-width: 640px), (pointer: coarse) {
   .cloud-conflict-option button {
     min-height: 44px;
+  }
+}
+
+#dlgE .availability-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+#eAvailabilityDays {
+  min-width: 0;
+  margin: 4px 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+#eAvailabilityDays legend {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.availability-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+#dlgE .availability-days button {
+  flex: 1 0 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+#dlgE .availability-days button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  color: var(--accent);
+}
+
+#dlgE .availability-days button:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  #dlgE .availability-toggle,
+  #dlgE .availability-days button {
+    min-height: 44px;
+  }
+
+  #dlgE .availability-days button {
+    flex-basis: 44px;
+    min-width: 44px;
   }
 }
