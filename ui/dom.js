@@ -42,7 +42,7 @@ const UI_ICONS = {
 function askConfirm(
   message,
   action,
-  { cancel = "Cancel", destructive = false, alternative } = {},
+  { cancel = "Cancel", destructive = false } = {},
 ) {
   const dialog = $("dlgConfirm");
   if (dialog.open) return Promise.resolve(false);
@@ -50,21 +50,11 @@ function askConfirm(
   $("confirmAction").textContent = action;
   $("confirmAction").toggleAttribute("data-danger", destructive);
   $("confirmCancel").textContent = cancel;
-  const alternativeButton = $("confirmAlternative");
-  alternativeButton.hidden = !alternative;
-  alternativeButton.textContent = alternative || "";
   dialog.returnValue = "cancel";
   return new Promise((resolve) => {
     dialog.addEventListener(
       "close",
-      () =>
-        resolve(
-          dialog.returnValue === "yes"
-            ? true
-            : alternative && dialog.returnValue !== "alternative"
-              ? null
-              : false,
-        ),
+      () => resolve(dialog.returnValue === "yes"),
       { once: true },
     );
     dialog.showModal();

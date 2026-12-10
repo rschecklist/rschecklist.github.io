@@ -21,11 +21,13 @@ import {
   UnsupportedProfileVersion,
   checkChecklistVersion,
 } from "../core/migrations.js";
+import { createDefaultProfile } from "../core/state.js";
 import { askConfirm } from "../ui/dom.js";
 import { prepareCloudChecklist } from "./cloud-state.js";
 import {
   InvalidCatalogueData,
   InvalidCompletionData,
+  normalizeQuickLinks,
 } from "../core/validation.js";
 import { clearUndoHistory } from "../ui/tracker-undo.js";
 
@@ -39,6 +41,40 @@ function comparableChecklist(value) {
         )
       : entry,
   );
+}
+
+function unusedChecklist(root) {
+  if (Object.keys(root.profiles).length !== 1) return false;
+  const profile = root.profiles[root.current];
+  if (
+    profile.name !== "Character 1" ||
+    !["main", "ironman", "full", "blank"].includes(profile.data.preset)
+  )
+    return false;
+  const expected = {
+    current: root.current,
+    profiles: {
+      [root.current]: {
+        name: "Character 1",
+        data: createDefaultProfile(profile.data.preset),
+      },
+    },
+    theme: "dark",
+  };
+  normalizeQuickLinks(expected);
+  const comparable = (value) => {
+    const copy = structuredClone(value);
+    const data = copy.profiles[copy.current].data;
+    for (const entries of Object.values(data.tasks)) {
+      for (const task of entries) {
+        delete task.id;
+        for (const subtask of task.subs) delete subtask.id;
+      }
+    }
+    for (const cycle of Object.keys(data.cycle)) data.cycle[cycle] = 0;
+    return comparableChecklist(copy);
+  };
+  return comparable(root) === comparable(expected);
 }
 
 function editingChecklist() {
@@ -106,12 +142,25 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       start === localEdits &&
       snapshot === JSON.stringify(localSnapshot());
   }
-  function chooseChecklist() {
-    return confirm(
-      "Choose which checklist to keep. Keeping this device’s copy uploads it to the connected account. Restoring the cloud copy saves a backup of this device’s checklist.",
-      "Keep and upload this device’s copy",
-      { alternative: "Restore cloud copy" },
-    );
+  async function chooseChecklist() {
+    const dialog = document.getElementById("cloudConflictDialog");
+    if (dialog.open || editingChecklist() || document.hidden) return null;
+    dialog.returnValue = "cancel";
+    const choice = await new Promise((resolve) => {
+      dialog.addEventListener("close", () => resolve(dialog.returnValue), {
+        once: true,
+      });
+      dialog.showModal();
+    });
+    if (choice === "cloud") return false;
+    if (choice !== "device") return null;
+    return (await confirm(
+      "Replace the existing cloud checklist with this device’s checklist? This overwrites the cloud save for your connected Discord account.",
+      "Replace cloud checklist",
+      { destructive: true },
+    ))
+      ? true
+      : null;
   }
   async function recordUpload(id, revision, attempt, current) {
     const recorded = await updateCloudState(current, (state, saved) =>
@@ -546,7 +595,8 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       }
       if (
         unchanged() &&
-        ((!hasLocalCopy && !state.owner) ||
+        ((!state.owner &&
+          (!hasLocalCopy || unusedChecklist(localSnapshot()))) ||
           (sameOwner &&
             !state.dirty &&
             state.revision !== null &&
@@ -584,7 +634,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     } else {
       if (
         !sameOwner &&
-        (hasLocalCopy || state.owner || !unchanged()) &&
+        (state.owner || !unchanged()) &&
         (document.hidden ||
           editingChecklist() ||
           !(await confirm(
