@@ -117,7 +117,8 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     retryTimer = null,
     pending = false,
     uploading = false,
-    retryAction = null;
+    retryAction = null,
+    manuallyPaused = false;
   function recheckChecklist() {
     syncReady = false;
     loadedUser = null;
@@ -184,10 +185,10 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
   }
   function retry() {
     clearTimeout(retryTimer);
-    if (activeUser && navigator.onLine)
+    if (activeUser && navigator.onLine && !manuallyPaused)
       retryTimer = setTimeout(() => {
         retryTimer = null;
-        if (!activeUser) return;
+        if (!activeUser || manuallyPaused) return;
         if (syncReady) flush();
         else handleSession({ user: activeUser });
       }, 15000);
@@ -196,6 +197,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     if (
       !activeUser ||
       !syncReady ||
+      manuallyPaused ||
       uploading ||
       !pending ||
       localSaveBlocked()
@@ -328,13 +330,19 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     menuBtn = document.getElementById("cloudMenuBtn"),
     signOut = document.getElementById("cloudSignOut");
   function status(state, detail = "", onRetry = null, actionLabel = "Retry") {
+    if ((state === "paused" || state === "storage") && onRetry) {
+      manuallyPaused = true;
+      clearTimeout(saveTimer);
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
     const labels = {
       local: "Saved on this device",
       pending: "Syncing…",
       ok: "Synced just now",
       offline: "Offline · saved on this device",
-      error: "Sync failed · saved on this device",
-      paused: "Sync paused · saved on this device",
+      error: "Sync failed\nYour changes are saved locally.",
+      paused: "Sync paused\nYour changes are saved locally.",
       storage: "Could not save sync status",
     };
     if (state === "ok") lastSync = new Date();
@@ -358,6 +366,11 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     if (label) label.textContent = actionLabel;
   }
   retryButton.onclick = () => {
+    if (manuallyPaused && !navigator.onLine) {
+      window.rsNotice("Reconnect to the internet before retrying cloud sync.");
+      return;
+    }
+    manuallyPaused = false;
     retryAction?.();
     if (retryButton.hidden) btn.focus();
   };
@@ -669,6 +682,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
         activeUser &&
         !localSaveBlocked() &&
         syncReady &&
+        !manuallyPaused &&
         !pending &&
         !uploading &&
         navigator.onLine &&
@@ -737,6 +751,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       pending = false;
       remoteRevision = null;
       lastSync = null;
+      manuallyPaused = false;
       sessionGeneration++;
     }
     const generation = sessionGeneration;
@@ -746,7 +761,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       status("local", "Discord is disconnected");
       return;
     }
-    if (loadedUser === user.id) return;
+    if (manuallyPaused || loadedUser === user.id) return;
     try {
       await loadOrMigrate(user, generation, recover);
     } catch (e) {
@@ -849,7 +864,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
     checkSession();
     window.addEventListener("rschecklist:save", () => {
       localEdits++;
-      if (!activeUser) return;
+      if (!activeUser || manuallyPaused) return;
       if (!syncReady) {
         if (!loadedUser && !retryAction) handleSession({ user: activeUser });
         return;
@@ -866,7 +881,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       saveTimer = setTimeout(flush, 650);
     });
     window.addEventListener("rschecklist:save-failed", () => {
-      if (activeUser)
+      if (activeUser && !manuallyPaused)
         status(
           "paused",
           "Cloud sync will resume after this device saves successfully",
@@ -899,10 +914,10 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       refreshCloud();
     }, 30000);
     window.addEventListener("offline", () => {
-      if (activeUser) status("offline");
+      if (activeUser && !manuallyPaused) status("offline");
     });
     window.addEventListener("online", () => {
-      if (!activeUser) return;
+      if (!activeUser || manuallyPaused) return;
       clearTimeout(retryTimer);
       retryTimer = null;
       if (syncReady) {
