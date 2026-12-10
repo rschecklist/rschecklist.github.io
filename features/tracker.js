@@ -506,7 +506,7 @@ function createRecurringTaskRow(
   const entryLink = task.url
     ? `<a href="${esc(task.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`
     : "";
-  row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button><span class="note">${esc(task.note)}</span>` : ""}</span>
+  row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><span class="activity-name-line"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button>` : ""}</span>${task.note ? `<span class="note">${esc(task.note)}</span>` : ""}</span>
     <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(task)}<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
   const nameContainer = row.querySelector(".n");
   const availability = taskAvailability(task, now);
@@ -684,7 +684,7 @@ function createRecurringTaskRow(
       else activeTrackerView().openShopRuns.add(task.id);
       render();
     };
-    row.querySelector(".n>b").prepend(toggle);
+    row.querySelector(".activity-name-line > b").prepend(toggle);
     const panel = document.createElement("div");
     panel.className = "subpanel";
     panel.hidden = !expanded;

@@ -414,6 +414,23 @@ body.compact .n {
   align-items: baseline;
 }
 
+body.compact #app .activity-name-line {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0 6px;
+}
+
+#app .activity-name-line > b {
+  min-width: 0;
+}
+
+#app .activity-name-line > :is(.info, .activity-priority, .hidden-tag) {
+  margin-inline-start: 0;
+}
+
 body.compact #app .n > .subpanel {
   flex: 0 0 100%;
   box-sizing: border-box;
@@ -2915,17 +2932,18 @@ body.compact #app .n .note {
     width: var(--row-checkbox);
     height: var(--row-checkbox);
   }
-  body.compact #app li[data-task-id]:has(.task-name-toggle) {
+  body.compact:not(.edit) #app li[data-task-id] {
     --row-control: 44px;
   }
-  body.compact #app li:has(.task-name-toggle) > .n {
+  body.compact:not(.edit) #app li[data-task-id] > .n {
     padding-top: 0;
+    min-height: var(--row-control);
+    align-content: center;
+    align-items: center;
   }
-  #app .task-name-toggle {
-    display: inline-block;
-    vertical-align: top;
-    min-height: 44px;
-    padding-top: calc((var(--row-control) - var(--row-line)) / 2);
+  body.compact:not(.edit) #app li[data-task-id] .task-name-toggle {
+    display: inline;
+    vertical-align: baseline;
   }
 }
 
@@ -2947,10 +2965,6 @@ body.compact.edit #app li > .sc {
 
 body.compact.edit #app li > .n {
   grid-area: name;
-}
-
-body.compact.edit #app li > .n > b {
-  min-width: 0;
 }
 
 body.compact.edit #app li > .en {
@@ -3261,7 +3275,7 @@ body.edit #app button[data-new]:hover:not(:disabled) {
   visibility: hidden !important;
 }
 
-#app li.done :is(.n > b, .subname) {
+#app li.done :is(.activity-name-line > b, .subname) {
   color: color-mix(in srgb, var(--muted) 80%, var(--text));
   font-weight: 500;
 }
@@ -5862,6 +5876,7 @@ body.edit .activity-row-menu {
 }
 
 body.compact #app li:has(.activity-availability) > .n {
+  align-self: center;
   padding-top: 0;
 }
 
@@ -5873,7 +5888,7 @@ body.compact
   margin-block: 0;
 }
 
-#app li.activity-unavailable :is(.n > b, .subname) {
+#app li.activity-unavailable :is(.activity-name-line > b, .subname) {
   color: var(--muted);
   text-decoration: line-through;
 }
