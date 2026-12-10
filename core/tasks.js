@@ -11,6 +11,8 @@ export function isTaskEditable(task) {
   return builtinDefinitions.get(task.builtinId)?.editable !== false;
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 const WEEKDAY_NAMES = [
   "Sunday",
   "Monday",
@@ -52,10 +54,14 @@ export function taskAvailability(task, now = new Date(), cycleKey) {
   const lastReset = cycle?.last(now);
   const afterReset = !!cycle && next >= cycle.next(lastReset);
   const expired =
-    !available && days.length === 1 && afterReset && next - 6048e5 >= lastReset;
+    !available &&
+    days.length === 1 &&
+    afterReset &&
+    next - WEEK_MS >= lastReset;
   return {
     available,
     expired,
+    afterReset,
     tomorrow: offset === 1,
     label: WEEKDAY_NAMES[(today + offset) % 7],
   };

@@ -28,7 +28,10 @@ function remindBeforeReset(now) {
     if (resetReminders.get(reminderKey) === deadline) continue;
     if (
       !activeProfileData.tasks[key].some(
-        (task) => !task.hidden && !activeProfileData.done[key][task.id],
+        (task) =>
+          !task.hidden &&
+          !activeProfileData.done[key][task.id] &&
+          !taskAvailability(task, now, key)?.afterReset,
       )
     )
       continue;
@@ -51,16 +54,38 @@ function remindBeforeReset(now) {
   }
 }
 
-const availabilityReminders = new Map();
+const availabilityReminders = new Map(),
+  availabilityPrefix = `${KEY}.availability.`;
+let lastAvailabilityCleanup;
+
+function cleanAvailabilityReminders(day) {
+  if (lastAvailabilityCleanup === day) return;
+  for (const [key, date] of availabilityReminders) {
+    if (date !== day) availabilityReminders.delete(key);
+  }
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (
+        key?.startsWith(availabilityPrefix) &&
+        localStorage.getItem(key) !== day
+      ) {
+        localStorage.removeItem(key);
+      }
+    }
+    lastAvailabilityCleanup = day;
+  } catch {}
+}
 
 function remindAvailability(now) {
-  if (vacationActive(now.getTime())) return;
   const day = now.toISOString().slice(0, 10);
+  cleanAvailabilityReminders(day);
+  if (vacationActive(now.getTime())) return;
   for (const [cycle, tasks] of Object.entries(activeProfileData.tasks)) {
     for (const task of tasks) {
       if (task.hidden || activeProfileData.done[cycle][task.id]) continue;
       if (!taskAvailability(task, now, cycle)?.available) continue;
-      const key = `${KEY}.availability.${checklist.current}.${task.builtinId || `custom.${task.id}`}`;
+      const key = `${availabilityPrefix}${checklist.current}.${task.builtinId || `custom.${task.id}`}`;
       if (availabilityReminders.get(key) === day) continue;
       availabilityReminders.set(key, day);
       try {
