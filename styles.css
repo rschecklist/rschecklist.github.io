@@ -4554,22 +4554,83 @@ body.nav-mobile.nav-expanded #quickActions {
   outline-offset: 4px;
 }
 
-#appUpdate {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
+#appUpdateNotice {
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#appUpdateNotice .update-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+#appUpdateNotice .update-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+#appUpdateNotice .update-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+#appUpdateTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+#appUpdateNotice p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#appUpdateNotice .update-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+#appUpdateNotice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+#appUpdateNotice #appUpdateClose {
+  min-width: 32px;
+  padding: 0;
+  font-size: 20px;
+}
+#appUpdateNotice button:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+}
+#appUpdateNotice #appUpdate {
   background: var(--accent);
   color: var(--bg);
-  font-weight: 700;
-  box-shadow:
-    0 0 0 2px var(--bg),
-    0 5px 16px #0008;
 }
-
-#appUpdate:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 4px;
+#appUpdateNotice #appUpdate:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+@media (max-width: 700px), (pointer: coarse) {
+  #appUpdateNotice button {
+    min-height: 44px;
+  }
+  #appUpdateNotice #appUpdateClose {
+    min-width: 44px;
+  }
 }
 
 #quickActions #actionToggle .quick-bolt {
@@ -4590,8 +4651,8 @@ body:has(#quickActions:not([hidden])) #workspace {
   padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
-body:has(#appUpdate:not([hidden])) #workspace {
-  padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+body:has(#appUpdateNotice:not([hidden])) #workspace {
+  padding-bottom: calc(240px + env(safe-area-inset-bottom, 0px));
 }
 
 #dlgE #entryDuplicateHint {

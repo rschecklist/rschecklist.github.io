@@ -45,7 +45,10 @@ function initializeUpdates() {
     return;
   const workers = navigator.serviceWorker;
   const button = $("appUpdate");
-  if (!button) return;
+  const notice = $("appUpdateNotice");
+  const later = $("appUpdateLater");
+  const close = $("appUpdateClose");
+  if (!button || !notice || !later || !close) return;
 
   workers
     .register("sw.js", { updateViaCache: "none" })
@@ -54,11 +57,23 @@ function initializeUpdates() {
       let timeout;
       let checking = false;
       const watched = new WeakSet();
+      let dismissedWorker = null;
       const refreshButton = () => {
-        button.hidden = !registration.waiting || !workers.controller;
+        notice.hidden =
+          !registration.waiting ||
+          !workers.controller ||
+          registration.waiting === dismissedWorker;
+        later.disabled = close.disabled = applying;
         button.disabled = applying;
         button.setAttribute("aria-busy", String(applying));
       };
+      const dismiss = () => {
+        if (applying) return;
+        dismissedWorker = registration.waiting;
+        refreshButton();
+        $("actionToggle").focus();
+      };
+      later.onclick = close.onclick = dismiss;
       const watchInstall = () => {
         const installing = registration.installing;
         if (installing && !watched.has(installing)) {
@@ -113,7 +128,7 @@ function initializeUpdates() {
           channel.port1.close();
           if (data === "other-windows")
             finish(
-              "Close other RSChecklist tabs or app windows, then click Update available again.",
+              "Close other RSChecklist tabs or app windows, then click Update now again.",
             );
           else if (data === "failed")
             finish("Could not apply the update. Please try again.");

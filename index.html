@@ -854,9 +854,59 @@
             ><span>Quick Links</span>
           </button>
         </div>
-        <button id="appUpdate" type="button" hidden>
-          <span aria-hidden="true">&#8593;</span> Update available</button
-        ><button
+        <section id="appUpdateNotice" aria-labelledby="appUpdateTitle" hidden>
+          <div class="update-heading">
+            <span class="update-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"
+                /></svg
+            ></span>
+            <div role="status">
+              <strong id="appUpdateTitle">Update available</strong>
+              <p>A new version of RSChecklist is ready.</p>
+            </div>
+            <button
+              id="appUpdateClose"
+              type="button"
+              aria-label="Dismiss update notification"
+            >
+              ×
+            </button>
+          </div>
+          <div class="update-actions">
+            <button id="appUpdateLater" type="button">Later</button>
+            <button id="appUpdate" type="button">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2"
+                />
+              </svg>
+              Update now
+            </button>
+          </div>
+        </section>
+        <button
           id="actionToggle"
           type="button"
           aria-label="Quick actions"
