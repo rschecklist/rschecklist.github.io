@@ -327,42 +327,11 @@ body.compact {
   line-height: 1.3;
 }
 
-body.compact header {
-  padding: 8px 14px;
-}
-
 body.compact h1 {
   font-size: 18px;
 }
 
-body.compact main {
-  gap: 8px;
-  padding: 10px 14px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-}
-
-body.compact section {
-  padding: 8px 10px;
-  border-radius: 8px;
-}
-
-body.compact h2 {
-  font-size: 16px;
-}
-
-body.compact .sub {
-  margin: 0 0 4px;
-  font-size: 12px;
-}
-
-body.compact .bar {
-  height: 3px;
-  margin-bottom: 4px;
-}
-
 body.compact li {
-  padding: 1px 0;
-  gap: 6px;
   align-items: center;
 }
 
@@ -370,10 +339,6 @@ body.compact li input[type="checkbox"] {
   margin-top: 0;
   width: 16px;
   height: 16px;
-}
-
-body.compact .a {
-  padding: 0 4px;
 }
 
 body.compact .note {
@@ -397,15 +362,6 @@ body.compact #app.show-task-notes .note {
 
 body.compact .info {
   display: inline;
-}
-
-body.compact .row {
-  margin-top: 6px;
-}
-
-body.compact .row button {
-  padding: 3px 9px;
-  font-size: 13px;
 }
 
 body.compact .n {
@@ -587,9 +543,7 @@ dialog {
 
 dialog label {
   display: block;
-  margin: 8px 0 2px;
   color: var(--muted);
-  font-size: 12px;
 }
 
 textarea {

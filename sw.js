@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "947cd8636a58c6294e57cb6ed5abb82e659da754ab0425540b15d14b79e89ae2";
+  "633aa527a6779e6a823379b76ddd4b2e42282b94e584158f5ff333ae4792d0f6";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "861d72a6b418bbb264fecb6d7d4852c4365da5f911bdd7780d0ed41f045149a5",
+    "sha256": "5467cffde950f57c9160155e22fdb6434b35aa20e85d332fd4953364b146f8a5",
     "text": true
   },
   "ui/dates.js": {
