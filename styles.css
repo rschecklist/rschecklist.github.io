@@ -5026,10 +5026,11 @@ body:has(#appUpdate:not([hidden])) #workspace {
 }
 
 #app .tracker-streak-item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
   min-height: 38px;
   padding: 2px;
@@ -5040,26 +5041,35 @@ body:has(#appUpdate:not([hidden])) #workspace {
   line-height: 1.2;
 }
 
-#app .tracker-streak-item strong {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+#app .tracker-streak-item + .tracker-streak-item::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  pointer-events: none;
 }
 
-#app .tracker-streak-item strong span {
+#app .tracker-streak-item strong {
   min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 #app .tracker-streak-item svg {
   color: var(--muted);
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   flex: none;
+}
+
+#app .tracker-streak-item.active-streak svg {
+  color: var(--brand-gold);
 }
 
 #app .tracker-streak-item small {

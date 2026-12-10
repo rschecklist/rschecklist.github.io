@@ -816,7 +816,8 @@ function renderRecurringSection(
   const streakButton = document.createElement("button");
   streakButton.type = "button";
   streakButton.className = "tracker-streak-item";
-  streakButton.innerHTML = `<small>${{ day: "Daily", week: "Weekly", month: "Monthly" }[CYCLES[cycleKey].unit] || CYCLES[cycleKey].title}</small><strong>${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/>')}<span>${currentStreak}</span></strong>`;
+  streakButton.classList.toggle("active-streak", currentStreak > 0);
+  streakButton.innerHTML = `${ICO('<path d="M12 22c4 0 7-3 7-7 0-4-3-7-5-10 0 3-1 5-3 6 0-3-2-6-3-7 0 4-4 7-4 11 0 4 3 7 8 7Z"/>')}<small>${{ day: "Daily", week: "Weekly", month: "Monthly" }[CYCLES[cycleKey].unit] || CYCLES[cycleKey].title}</small><strong>${currentStreak}</strong>`;
   streakButton.setAttribute(
     "aria-label",
     CYCLES[cycleKey].title +
