@@ -928,10 +928,6 @@ section,
   gap: 4px;
 }
 
-.subeditor .row {
-  margin-top: 0;
-}
-
 .multioption {
   display: flex !important;
   align-items: center;
@@ -1220,16 +1216,6 @@ dialog form > .row:last-child {
 
 dialog form > .row:last-child button {
   min-width: 90px;
-}
-
-#eWa,
-#subAdd {
-  color: var(--accent);
-}
-
-#subAdd {
-  width: 100%;
-  margin-top: 8px;
 }
 
 .multioption {
@@ -3610,10 +3596,6 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
   display: none;
 }
 
-#openActivityCatalogue {
-  margin-block: 8px 0;
-}
-
 #activityCatalogueList {
   max-height: 38dvh;
   overflow-y: auto;
@@ -4462,6 +4444,35 @@ body.nav-mobile.nav-expanded #quickActions {
 @media (max-width: 640px), (pointer: coarse) {
   #filterChips button,
   #entryOptions summary {
+    min-height: 44px;
+  }
+}
+
+#dlgE .dialog-scroll button[type="button"] {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+#dlgE :is(#openActivityCatalogue, #eWa, #subAdd, #eRestoreDefaults) {
+  margin-top: 8px;
+}
+
+#dlgE #subAdd {
+  width: 100%;
+}
+
+#dlgE .subeditor button {
+  justify-self: start;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  #dlgE .dialog-scroll button[type="button"] {
     min-height: 44px;
   }
 }

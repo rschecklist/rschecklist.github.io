@@ -1300,7 +1300,7 @@ function drawSubs() {
   draftSubs.forEach((s, i) => {
     const row = document.createElement("div");
     row.className = "subeditor";
-    row.innerHTML = `<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note || "")}"><div class="row"><button type="button" data-remove>Remove</button></div>`;
+    row.innerHTML = `<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note || "")}"><button type="button" data-remove>Remove</button>`;
     const inputs = row.querySelectorAll("input");
     ["name", "note"].forEach(
       (k, j) =>
