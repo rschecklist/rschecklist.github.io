@@ -91,6 +91,7 @@ function initializeActivityCatalogue({ render, undo }) {
     undoButton.hidden = true;
     renderCatalogue();
     list.scrollTop = 0;
+    $("catalogueTip").hidden = true;
     dialog.showModal();
   }
   $("openActivityCatalogue").onclick = () => openCatalogue();

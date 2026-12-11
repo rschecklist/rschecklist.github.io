@@ -218,6 +218,52 @@ function initializeProfileMenu() {
   $("charactersClose").onclick = () => $("dlgCharacters").close();
 }
 
+function initializeCatalogueTip() {
+  const tip = $("catalogueTip");
+  const menu = $("addActivityMenu");
+  const trigger = menu.querySelector("summary");
+  function position() {
+    if (tip.hidden) return;
+    const rect = trigger.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > innerHeight) {
+      tip.hidden = true;
+      return;
+    }
+    const left = Math.max(
+      12,
+      Math.min(rect.right - tip.offsetWidth, innerWidth - tip.offsetWidth - 12),
+    );
+    const below = rect.bottom + 10;
+    const above =
+      below + tip.offsetHeight > innerHeight &&
+      rect.top >= tip.offsetHeight + 10;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${above ? rect.top - tip.offsetHeight - 10 : below}px`;
+    tip.style.setProperty(
+      "--tip-arrow",
+      `${Math.max(12, Math.min(rect.left + rect.width / 2 - left, tip.offsetWidth - 12))}px`,
+    );
+    tip.classList.toggle("above", above);
+  }
+  function dismiss(restoreFocus = false) {
+    if (tip.hidden) return;
+    tip.hidden = true;
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+  $("catalogueTipClose").onclick = $("catalogueTipDone").onclick = () =>
+    dismiss(true);
+  menu.addEventListener("toggle", () => {
+    if (menu.open) dismiss();
+  });
+  window.addEventListener("resize", position);
+  window.addEventListener("scroll", position, { capture: true, passive: true });
+  new ResizeObserver(position).observe($("workspace"));
+  return () => {
+    tip.hidden = false;
+    position();
+  };
+}
+
 function initializeProfileDialog() {
   const dialog = $("dlgP");
   const cloudStatus = $("cloudStatus");
@@ -226,6 +272,7 @@ function initializeProfileDialog() {
   const setupCloud = $("pSetupCloud");
   const setupBackup = $("pSetupBackup");
   let cloudRequested = false;
+  const showCatalogueTip = initializeCatalogueTip();
 
   function syncSetupCloud() {
     const connected = !$("cloudMenuBtn").hidden;
@@ -294,6 +341,7 @@ function initializeProfileDialog() {
       renderProfiles();
       render();
       announceSave();
+      if (["main", "ironman", "blank"].includes(start)) showCatalogueTip();
       return;
     }
     if (!profileDialogState || (profileDialogState.mode === "ren" && !n)) {

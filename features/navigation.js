@@ -117,6 +117,7 @@ function syncWorkspaceViews() {
   $("todoNav").classList.toggle("on", todo);
   $("todoNav").setAttribute("aria-pressed", String(todo));
   $("trackerToolbar").hidden = $("app").hidden;
+  if (todo || $("app").hidden) $("catalogueTip").hidden = true;
   if (($("app").hidden || todo) && !$("vmenu").hidden) closeMenu();
   if ($("vacationPage").open) syncVacationSettings();
   notes.syncNotesView();
