@@ -543,7 +543,6 @@ export {
   CloudMetadataError,
   RecoveryArchiveError,
   KEY,
-  LOCAL_RECOVERY_KEY,
   announceSave,
   automaticSaveBlocked,
   cloudState,

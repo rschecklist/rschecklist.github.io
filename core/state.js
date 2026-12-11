@@ -61,12 +61,6 @@ function selectProfile(id) {
   activateProfile();
 }
 
-function replaceActiveProfileData(data) {
-  migrateProfileData(data);
-  checklist.profiles[checklist.current].data = data;
-  activeProfileData = data;
-}
-
 function restoreProfiles(profiles, preferredId) {
   checklist.profiles = profiles;
   selectProfile(profiles[preferredId] ? preferredId : Object.keys(profiles)[0]);
@@ -76,7 +70,6 @@ export {
   activeProfileData,
   checklist,
   createDefaultProfile,
-  replaceActiveProfileData,
   replaceChecklist,
   restoreProfiles,
   selectProfile,

@@ -416,7 +416,6 @@ export {
   initializeTrackerNavigation,
   initializeWorkspaceViews,
   notes,
-  openPersonal,
   personalView,
   quickLinks,
   quickOpen,

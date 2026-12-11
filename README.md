@@ -1,6 +1,6 @@
 # RSChecklist
 
-## Your RuneScape. Your routine.
+## A customisable tracker for RuneScape 3.
 
 A free, customisable RuneScape 3 activity tracker. Manage recurring activities, personal goals and multiple characters in one place, with offline access and optional cloud sync.
 

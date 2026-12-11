@@ -317,8 +317,7 @@ body.edit .ed {
   user-select: none;
 }
 
-section.col ul,
-section.col .row {
+section.col ul {
   display: none;
 }
 
@@ -512,13 +511,6 @@ a.a {
   #toast button {
     min-height: 44px;
   }
-}
-
-.row {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  flex-wrap: wrap;
 }
 
 input[type="text"],
@@ -1038,30 +1030,6 @@ body.compact .a {
   background: var(--surface);
 }
 
-body.compact .row {
-  margin-top: 10px;
-  gap: 7px;
-}
-
-body.compact .row button {
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-section > .row {
-  padding-top: 3px;
-}
-
-section > .row button {
-  flex: 1 1 auto;
-}
-
-button[data-all] {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 35%, var(--line)) !important;
-  background: color-mix(in srgb, var(--ok) 9%, var(--surface)) !important;
-}
-
 dialog button[type="submit"],
 #dlgConfirm button[value="yes"] {
   background: var(--accent) !important;
@@ -1155,21 +1123,6 @@ dialog select {
 
 dialog textarea {
   resize: vertical;
-}
-
-dialog .row button {
-  min-height: 37px;
-  padding: 8px 13px !important;
-  font-size: 13px !important;
-}
-
-dialog form > .row:last-child {
-  margin-top: 18px;
-  justify-content: flex-end;
-}
-
-dialog form > .row:last-child button {
-  min-width: 90px;
 }
 
 .multioption {
@@ -2726,7 +2679,6 @@ body.edit #bulk {
   }
   #bulk .selection-actions > :is(button, select) {
     min-width: 0;
-    min-height: 44px;
   }
   .selection-actions [data-destructive] {
     margin-inline-start: 0;
