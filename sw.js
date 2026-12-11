@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "3b1a5d1060c4b283c82aeb448e80261508b0e82725ab405cf247cb9035fb3f9b";
+  "3c1cae17753955e621884860b6d257f8c0ad15acd6e1017923bada25b4b1812a";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "39472391d7882da51dc3bccdedf3c65f571271a02e62d47823f956b64027831e",
+    "sha256": "f780249e483ca3d36b2ad97d51b41734d73a0f072a0f34e92bae487855f62770",
     "text": true
   },
   "manifest.webmanifest": {
