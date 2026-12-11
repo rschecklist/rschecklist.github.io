@@ -476,9 +476,53 @@ a.a {
   max-width: 28rem;
 }
 
-.floating-feedback > .action-feedback {
+.floating-feedback > .action-feedback,
+#setupNotice {
   pointer-events: auto;
   box-shadow: 0 4px 18px #0003;
+}
+
+#setupNotice {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  justify-content: space-between;
+  width: min(420px, 100%);
+  margin-inline: auto;
+}
+
+#setupNotice::before,
+#floatingControls:has(
+    #localSaveError:not([hidden]),
+    #notice:not([hidden]),
+    #toast.show,
+    #actionMenu:not([hidden]),
+    #appUpdateNotice:not([hidden])
+  )
+  > #setupNotice {
+  display: none;
+}
+
+#setupNotice p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+#dismissSetupNotice {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  #setupNotice {
+    inset-inline-end: 56px;
+    width: auto;
+  }
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  #dismissSetupNotice {
+    min-height: 44px;
+  }
 }
 
 #resolveLocalConflict {
@@ -2465,7 +2509,6 @@ dialog {
 
 body.compact #app,
 #trackerToolbar,
-.catalogue-tip-wrap,
 #searchStatus,
 #notesPage,
 #quickLinks {
@@ -2600,6 +2643,13 @@ body.edit #bulk {
   font-size: 13px;
 }
 
+.first-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 #app .head {
   min-height: 42px;
 }
@@ -2639,7 +2689,6 @@ body.edit #bulk {
 @container (max-width: 1020px) {
   body.compact #app,
   #trackerToolbar,
-  .catalogue-tip-wrap,
   #searchStatus,
   #notesPage,
   #quickLinks {
@@ -2654,7 +2703,6 @@ body.edit #bulk {
 @container (max-width: 480px) {
   body.compact #app,
   #trackerToolbar,
-  .catalogue-tip-wrap,
   #searchStatus,
   #notesPage,
   #quickLinks {
@@ -4753,7 +4801,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 #quickLinks #linkManage,
 #app .empty-state button,
 #oneTimeAdd,
-#addFirstTask,
+#firstTask button,
 #notesPage .notes-empty button,
 #notesPage #noteNew,
 #notesPage .note-actions button,
@@ -4845,7 +4893,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   #searchReset,
   #quickLinks #linkManage,
   #app .empty-state button,
-  #addFirstTask,
+  #firstTask button,
   #notesPage .notes-empty button,
   #notesPage #noteNew,
   #notesPage .note-actions button,
@@ -6142,87 +6190,6 @@ body.compact #app button.info:hover {
 
   #dlgE .availability-days button {
     flex-basis: 44px;
-    min-width: 44px;
-  }
-}
-
-#catalogueTip {
-  position: relative;
-  width: min(290px, 100%);
-  margin-inline-start: auto;
-  margin-bottom: 14px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-}
-#catalogueTip::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: var(--tip-arrow, 50%);
-  width: 8px;
-  height: 8px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  transform: translateX(-50%) rotate(45deg);
-}
-.catalogue-tip-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.catalogue-tip-heading > svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--accent);
-}
-#catalogueTipClose {
-  margin-inline-start: auto;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  min-height: 30px;
-  padding: 0;
-  background: transparent;
-  border-color: transparent;
-  color: var(--muted);
-}
-#catalogueTipClose svg {
-  width: 14px;
-  height: 14px;
-}
-#catalogueTip p {
-  margin: 4px 0 10px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-#catalogueTipDone {
-  display: block;
-  margin-inline-start: auto;
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 12px;
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--bg);
-}
-#catalogueTipDone:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-body:has(#catalogueTip:not([hidden])) #addActivityMenu > summary {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-}
-@media (max-width: 640px), (pointer: coarse) {
-  #catalogueTipClose,
-  #catalogueTipDone {
-    min-height: 44px;
     min-width: 44px;
   }
 }

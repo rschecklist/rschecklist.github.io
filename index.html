@@ -346,9 +346,9 @@
               </summary>
               <div>
                 <button id="browseActivities" type="button">
-                  Browse catalogue</button
+                  Browse built-in activities</button
                 ><button id="createActivity" type="button">
-                  Create custom activity
+                  Create a custom activity
                 </button>
               </div>
             </details>
@@ -420,57 +420,6 @@
               </div>
             </details>
           </div>
-        </div>
-        <div class="catalogue-tip-wrap">
-          <aside id="catalogueTip" aria-labelledby="catalogueTipTitle" hidden>
-            <div class="catalogue-tip-heading">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 7v14M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 5 5 5 0 0 1 5-5h2a2 2 0 0 1 2 2v13h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3z"
-                />
-              </svg>
-              <strong id="catalogueTipTitle">Make it your own</strong>
-              <button
-                id="catalogueTipClose"
-                type="button"
-                aria-label="Dismiss setup tip"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="m6 6 12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </div>
-            <div role="status">
-              <p data-catalogue-tip="starter" hidden>
-                Check off an activity when you finish it. Use
-                <strong>Add activity → Browse catalogue</strong> to find more.
-              </p>
-              <p data-catalogue-tip="blank" hidden>
-                Open <strong>Add activity</strong> to browse the catalogue or
-                create your first custom activity.
-              </p>
-              <p data-catalogue-tip="full" hidden>
-                Got an activity of your own? Choose
-                <strong>Add activity → Create custom activity</strong>.
-              </p>
-            </div>
-            <button id="catalogueTipDone" type="button">Got it</button>
-          </aside>
         </div>
         <div id="searchStatus" hidden>
           <span id="searchLabel" role="status"></span>
@@ -594,7 +543,14 @@
           </aside>
           <div id="firstTask" class="page-empty" hidden>
             <h3>Your tracker is empty!</h3>
-            <button id="addFirstTask" type="button">Add your first task</button>
+            <div class="first-task-actions">
+              <button id="browseFirstActivities" type="button">
+                Browse built-in activities
+              </button>
+              <button id="addFirstTask" type="button">
+                Create a custom activity
+              </button>
+            </div>
           </div>
         </main>
         <div id="notesPage" class="personal-page" hidden>
@@ -858,6 +814,27 @@
     </div>
 
     <div id="floatingControls">
+      <aside
+        id="setupNotice"
+        class="action-feedback"
+        aria-label="Getting started"
+        hidden
+      >
+        <div role="status">
+          <div id="starterSetupNotice">
+            <strong>Start your checklist</strong>
+            <p>
+              Check off activities as you finish them. Find more under
+              <b>Add activity → Browse built-in activities</b>.
+            </p>
+          </div>
+          <div id="fullSetupNotice" hidden>
+            <strong>Want to add your own activity?</strong>
+            <p>Choose <b>Add activity → Create a custom activity</b>.</p>
+          </div>
+        </div>
+        <button id="dismissSetupNotice" type="button">Got it</button>
+      </aside>
       <div class="floating-feedback">
         <div
           id="localSaveError"

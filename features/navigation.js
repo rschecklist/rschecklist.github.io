@@ -104,7 +104,10 @@ function syncWorkspaceViews() {
   $("vbtn").hidden = todo;
   $("addActivityMenu").hidden = todo;
   $("templateMenu").hidden = todo;
-  if (todo || $("app").hidden) $("templateMenu").open = false;
+  if (todo || $("app").hidden) {
+    $("templateMenu").open = false;
+    $("setupNotice").hidden = true;
+  }
   const edit = $("edit");
   const parent =
     todo || document.body.classList.contains("edit")
@@ -117,7 +120,6 @@ function syncWorkspaceViews() {
   $("todoNav").classList.toggle("on", todo);
   $("todoNav").setAttribute("aria-pressed", String(todo));
   $("trackerToolbar").hidden = $("app").hidden;
-  if (todo || $("app").hidden) $("catalogueTip").hidden = true;
   if (($("app").hidden || todo) && !$("vmenu").hidden) closeMenu();
   if ($("vacationPage").open) syncVacationSettings();
   notes.syncNotesView();

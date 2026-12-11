@@ -1054,11 +1054,18 @@ function render(now = new Date()) {
   document.body.classList.toggle("searching", !!trackerSearchQuery);
   const editMode = document.body.classList.contains("edit"),
     query = trackerSearchQuery.toLowerCase();
+  const blankPreset = activeProfileData.preset === "blank";
   const firstUse =
     !editMode &&
     !trackerSearchQuery &&
     !locked &&
-    Object.keys(CYCLES).every((k) => !activeProfileData.tasks[k].length);
+    Object.entries(activeProfileData.tasks).every(
+      ([cycle, tasks]) =>
+        !tasks.length ||
+        (blankPreset &&
+          !activeProfileData.showHidden[cycle] &&
+          tasks.every((task) => task.builtinId && task.hidden)),
+    );
   const app = $("app"),
     bulk = $("bulk"),
     vacationBanner = $("vacationBanner"),
@@ -1708,7 +1715,6 @@ function initializeTrackerEditing() {
   $("eC").onclick = () => $("dlgE").close();
   $("priorityCancel").onclick = () => $("priorityDialog").close();
   $("firstTask").insertAdjacentHTML("afterbegin", ICO(UI_ICONS.all));
-  $("addFirstTask").onclick = () => openNewEntry("daily");
   $("eWa").onclick = () => {
     const n = $("eN").value.trim();
     if (!n) {
@@ -1759,14 +1765,19 @@ function initializeTrackerEditing() {
     if (!on) selectedTasks.clear();
     render();
   };
-  $("browseActivities").onclick = () => {
-    $("addActivityMenu").open = false;
+  const addActivityMenu = $("addActivityMenu");
+  function browseActivities() {
+    addActivityMenu.open = false;
     $("openActivityCatalogue").click();
-  };
-  $("createActivity").onclick = () => {
-    $("addActivityMenu").open = false;
+  }
+  function createActivity() {
+    addActivityMenu.open = false;
     openNewEntry("daily");
-  };
+  }
+  $("browseActivities").onclick = browseActivities;
+  $("browseFirstActivities").onclick = browseActivities;
+  $("createActivity").onclick = createActivity;
+  $("addFirstTask").onclick = createActivity;
   $("selectVisible").onclick = () => {
     const rows = [...$("app").querySelectorAll("li[data-task-id]")].filter(
       (row) => !row.closest("[hidden], section.col"),

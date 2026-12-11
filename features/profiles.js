@@ -218,42 +218,6 @@ function initializeProfileMenu() {
   $("charactersClose").onclick = () => $("dlgCharacters").close();
 }
 
-function initializeCatalogueTip() {
-  const tip = $("catalogueTip");
-  const messages = tip.querySelectorAll("[data-catalogue-tip]");
-  const menu = $("addActivityMenu");
-  const trigger = menu.querySelector("summary");
-  function position() {
-    if (tip.hidden) return;
-    const rect = trigger.getBoundingClientRect();
-    const bounds = tip.getBoundingClientRect();
-    tip.style.setProperty(
-      "--tip-arrow",
-      `${Math.max(12, Math.min(rect.left + rect.width / 2 - bounds.left, bounds.width - 12))}px`,
-    );
-  }
-  function dismiss(restoreFocus = false) {
-    if (tip.hidden) return;
-    tip.hidden = true;
-    if (restoreFocus) trigger.focus({ preventScroll: true });
-  }
-  $("catalogueTipClose").onclick = $("catalogueTipDone").onclick = () =>
-    dismiss(true);
-  menu.addEventListener("toggle", () => {
-    if (menu.open) dismiss();
-  });
-  window.addEventListener("resize", position);
-  new ResizeObserver(position).observe($("workspace"));
-  return (preset) => {
-    const message =
-      preset === "main" || preset === "ironman" ? "starter" : preset;
-    for (const paragraph of messages)
-      paragraph.hidden = paragraph.dataset.catalogueTip !== message;
-    tip.hidden = false;
-    position();
-  };
-}
-
 function initializeProfileDialog() {
   const dialog = $("dlgP");
   const cloudStatus = $("cloudStatus");
@@ -261,8 +225,17 @@ function initializeProfileDialog() {
   const cloudRetry = $("cloudRetry");
   const setupCloud = $("pSetupCloud");
   const setupBackup = $("pSetupBackup");
+  const setupNotice = $("setupNotice");
+  const addActivityMenu = $("addActivityMenu");
   let cloudRequested = false;
-  const showCatalogueTip = initializeCatalogueTip();
+
+  $("dismissSetupNotice").onclick = () => {
+    setupNotice.hidden = true;
+    addActivityMenu.querySelector("summary").focus({ preventScroll: true });
+  };
+  addActivityMenu.addEventListener("toggle", () => {
+    if (addActivityMenu.open) setupNotice.hidden = true;
+  });
 
   function syncSetupCloud() {
     const connected = !$("cloudMenuBtn").hidden;
@@ -331,7 +304,12 @@ function initializeProfileDialog() {
       renderProfiles();
       render();
       announceSave();
-      showCatalogueTip(start);
+      if (["main", "ironman", "full"].includes(start)) {
+        const fullCatalogue = start === "full";
+        $("starterSetupNotice").hidden = fullCatalogue;
+        $("fullSetupNotice").hidden = !fullCatalogue;
+        setupNotice.hidden = false;
+      }
       return;
     }
     if (!profileDialogState || (profileDialogState.mode === "ren" && !n)) {

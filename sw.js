@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "3c1cae17753955e621884860b6d257f8c0ad15acd6e1017923bada25b4b1812a";
+  "6589a38bd8c197ef0e78255ad502077e7e0427d77d376281daa4262a16830b40";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -68,7 +68,7 @@ const ASSETS = {
     "text": true
   },
   "features/activity-catalogue.js": {
-    "sha256": "2749bbb84e31701ed6ec0a40d203a8c5507540b2a2b6c025a5f6b2ca3bbb99a6",
+    "sha256": "2bca8e9ae6af2fa688e997acb027ddc060f7e09a37377b0438759006dc6db521",
     "text": true
   },
   "features/backup.js": {
@@ -100,7 +100,7 @@ const ASSETS = {
     "text": true
   },
   "features/navigation.js": {
-    "sha256": "c58e02b193ea618e4f55cb449ba7a2d916600016b89190186a5372fdc3f09809",
+    "sha256": "ab169b752b2e7d7848d78f33182aeb590275ac0f11449fc825a508cd1d0a2533",
     "text": true
   },
   "features/note-content.js": {
@@ -116,7 +116,7 @@ const ASSETS = {
     "text": true
   },
   "features/profiles.js": {
-    "sha256": "21e96464cdd7d332c6a303d04e2b576271c461f9d083da426bb54a93de19d445",
+    "sha256": "21e18fe2c4afaa52c17cc24fe2cb304111b56dad8477791a185910e461ebb36f",
     "text": true
   },
   "features/quick-links.js": {
@@ -132,7 +132,7 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "22de3d206562a912e42a8c80c5aa37328c798965664de81b4f3b085bb4842331",
+    "sha256": "4446ad441c42ac36899f1780a7f52ca47e9b8d1dc63df76a94520f6db6e8b77c",
     "text": true
   },
   "features/vacation.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "f780249e483ca3d36b2ad97d51b41734d73a0f072a0f34e92bae487855f62770",
+    "sha256": "786338591b6d84e9b03d17d14d335be789ad552814fda69e9bddd3f08fee507e",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "8b48acb7c0ec4d7af6960453a4b55996912e2831bf4c98f289170c2fca57fe78",
+    "sha256": "ccab327b7620f47a602eaa9b3924683519d459b0419817134cf5cb20dfb619db",
     "text": true
   },
   "ui/dates.js": {
