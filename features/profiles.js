@@ -220,6 +220,7 @@ function initializeProfileMenu() {
 
 function initializeCatalogueTip() {
   const tip = $("catalogueTip");
+  const messages = tip.querySelectorAll("[data-catalogue-tip]");
   const menu = $("addActivityMenu");
   const trigger = menu.querySelector("summary");
   function position() {
@@ -243,7 +244,11 @@ function initializeCatalogueTip() {
   });
   window.addEventListener("resize", position);
   new ResizeObserver(position).observe($("workspace"));
-  return () => {
+  return (preset) => {
+    const message =
+      preset === "main" || preset === "ironman" ? "starter" : preset;
+    for (const paragraph of messages)
+      paragraph.hidden = paragraph.dataset.catalogueTip !== message;
     tip.hidden = false;
     position();
   };
@@ -326,7 +331,7 @@ function initializeProfileDialog() {
       renderProfiles();
       render();
       announceSave();
-      if (["main", "ironman", "blank"].includes(start)) showCatalogueTip();
+      showCatalogueTip(start);
       return;
     }
     if (!profileDialogState || (profileDialogState.mode === "ren" && !n)) {

@@ -260,7 +260,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
         if (editingChecklist() || document.hidden) {
           status(
             "paused",
-            "Close the open dialog, then retry to resolve a cloud conflict",
+            "Return to the checklist and close any open dialogs. Select Retry to choose between the cloud and device copies.",
             retrySync,
           );
           return;
@@ -273,7 +273,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
         if (keep == null || !unchanged() || localSaveBlocked()) {
           status(
             "paused",
-            "Review the latest checklist, then retry cloud sync",
+            "Review the checklist on this device, then select Retry to choose which copy to keep.",
             retrySync,
           );
           return;
@@ -290,7 +290,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
           )
             status(
               "paused",
-              "Review the latest checklist, then retry cloud sync",
+              "Review the checklist on this device, then select Retry to choose which copy to keep.",
               retrySync,
             );
           return;
@@ -308,7 +308,11 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
         else if (invalidCloudChecklist(e))
           status("paused", e.message, retrySync);
         else {
-          status("error", "Could not upload changes", retrySync);
+          status(
+            "error",
+            "Could not upload changes. Check your connection, then select Retry.",
+            retrySync,
+          );
           retry();
         }
       }
@@ -340,8 +344,8 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       local: "Saved on this device",
       pending: "Syncing…",
       ok: "Synced just now",
-      offline: "Offline · saved on this device",
-      error: "Sync failed\nYour changes are saved locally.",
+      offline: "Saved on this device. Reconnect to sync.",
+      error: "Saved on this device. Select Retry to sync.",
       paused: "Sync paused\nYour changes are saved locally.",
       storage: "Could not save sync status",
     };
@@ -732,7 +736,9 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
       if (canApply())
         status(
           "error",
-          invalidCloudChecklist(e) ? e.message : "Could not refresh cloud data",
+          invalidCloudChecklist(e)
+            ? e.message
+            : "Could not check for cloud changes. Check your connection, then select Retry.",
           retrySync,
         );
     } finally {
@@ -777,7 +783,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
             : "error",
         requiresAction
           ? e.message
-          : "Could not load or save the cloud checklist. Check your connection and browser storage, then retry.",
+          : "Could not load or save the cloud checklist. Check your internet connection, then select Retry. If it still fails, export a backup from Backup & Restore.",
         retrySync,
       );
       console.error(e);

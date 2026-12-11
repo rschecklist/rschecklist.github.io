@@ -441,7 +441,7 @@
               <button
                 id="catalogueTipClose"
                 type="button"
-                aria-label="Dismiss catalogue tip"
+                aria-label="Dismiss setup tip"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -455,11 +455,20 @@
                 </svg>
               </button>
             </div>
-            <p role="status">
-              Explore more activities through
-              <strong>Add activity → Browse catalogue</strong> to customise your
-              routine.
-            </p>
+            <div role="status">
+              <p data-catalogue-tip="starter" hidden>
+                Check off an activity when you finish it. Use
+                <strong>Add activity → Browse catalogue</strong> to find more.
+              </p>
+              <p data-catalogue-tip="blank" hidden>
+                Open <strong>Add activity</strong> to browse the catalogue or
+                create your first custom activity.
+              </p>
+              <p data-catalogue-tip="full" hidden>
+                Got an activity of your own? Choose
+                <strong>Add activity → Create custom activity</strong>.
+              </p>
+            </div>
             <button id="catalogueTipDone" type="button">Got it</button>
           </aside>
         </div>
@@ -1947,7 +1956,9 @@
           Choose your checklist
         </h2>
         <p id="cloudConflictText">
-          Your Discord account has a different saved checklist.
+          This device and your Discord account have different checklists. Choose
+          the copy you want to use, or select Cancel to pause sync and review
+          your device checklist first.
         </p>
         <div class="cloud-conflict-option">
           <strong
@@ -1965,7 +1976,7 @@
               /></svg
             >Cloud checklist</strong
           >
-          <p>Continue with your existing saved progress.</p>
+          <p>Load the cloud copy on this device.</p>
           <button class="dialog-primary" value="cloud">
             Use cloud checklist
           </button>
@@ -1989,7 +2000,8 @@
           <button value="device">Keep device checklist</button>
         </div>
         <p class="cloud-conflict-backup">
-          A local backup is saved when restoring cloud data.
+          If you use the cloud checklist, you can find the previous device copy
+          in Backup &amp; Restore.
         </p>
         <div class="dialog-footer">
           <button class="dialog-back" value="cancel" autofocus>Cancel</button>

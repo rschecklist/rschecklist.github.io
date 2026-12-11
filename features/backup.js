@@ -162,7 +162,7 @@ function initializeBackup({ applyTheme, renderProfiles, render, confirm }) {
             " Copy or download the original before choosing Replace without local archive.";
         } else {
           $("err").textContent = isStorageQuotaError(error)
-            ? "There is not enough browser storage for the restored checklist. Free space or try a smaller backup. The original data is still available."
+            ? "There’s not enough space to restore this backup. Try a smaller backup, or export your current checklist before freeing up browser storage."
             : error.cause
               ? "Could not save the restored checklist. Check browser storage and try again. The original data is still available."
               : error.message;

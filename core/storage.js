@@ -134,7 +134,7 @@ function updateCloudState(guard, update) {
       writeStored(savedData ?? savedSnapshot, next);
     } catch (error) {
       throw new CloudMetadataError(
-        "Could not save cloud sync status. Free browser storage, then retry sync.",
+        "Could not save cloud sync status. Export a backup from Backup & Restore, free browser storage, then select Retry.",
         { cause: error },
       );
     }
@@ -164,13 +164,13 @@ function showLocalStatus() {
   if (!status) return;
   const text =
     (conflict
-      ? "Another tab saved a different checklist. Copy a backup to keep your edits before loading the saved copy."
+      ? "Another tab saved a different checklist. Export a backup from Backup & Restore to keep this tab’s edits, then load the saved copy."
       : recovery?.message) ||
     (!navigator.locks
       ? "This browser cannot safely save across tabs. Export a backup and use a browser that supports Web Locks."
       : "") ||
     (writeFailed
-      ? "Could not save changes in this browser. Export a backup from Backup & Restore to keep your changes."
+      ? "Your changes could not be saved. Open Backup & Restore and export a backup before closing this tab."
       : "");
   $("resolveLocalConflict").hidden = !conflict;
   status.hidden = !text;
@@ -521,7 +521,7 @@ function watchChecklistStorage(refreshView) {
       refresh(observed);
     } catch {
       window.rsNotice(
-        "Could not read the saved checklist. Your edits are still in this tab.",
+        "Could not read the saved checklist. Open Backup & Restore and export this tab’s edits before closing it.",
         "error",
       );
     }

@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "cc60334f17e1db87179e7d6dd742d2162f6e58983b78985e7e38d9a3f8df1ac6";
+  "3b1a5d1060c4b283c82aeb448e80261508b0e82725ab405cf247cb9035fb3f9b";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -40,7 +40,7 @@ const ASSETS = {
     "text": true
   },
   "core/storage.js": {
-    "sha256": "cffe0bf99facb852466afe39f753d6b1ac60226796a1bb33a54e9725eb50f97d",
+    "sha256": "5497edb7c06055408fb5e94368b0c47af323558b969e2bc3d0367757df01d33a",
     "text": true
   },
   "core/streaks.js": {
@@ -72,7 +72,7 @@ const ASSETS = {
     "text": true
   },
   "features/backup.js": {
-    "sha256": "e79b2cccb20cef2106e82f54e74fecbcd1cda298610417892408092e4365e4bb",
+    "sha256": "f5dfe41722f2d504460a4e0326f77de3bf96440491c2effbcdc3ea58ec3c918c",
     "text": true
   },
   "features/checklist-templates.js": {
@@ -88,7 +88,7 @@ const ASSETS = {
     "text": true
   },
   "features/cloud.js": {
-    "sha256": "3d2a346a388444bec3404c5288d71b259e5c985c2283dd83100e74d17978d65a",
+    "sha256": "ea1591a74e321fdc8cfc34fac001191327d8cce47f03150cedc0f187cce75370",
     "text": true
   },
   "features/command-palette.js": {
@@ -116,7 +116,7 @@ const ASSETS = {
     "text": true
   },
   "features/profiles.js": {
-    "sha256": "e3245a1abfd733fc91a5a989c61b5d67e8c436681b56d4a14c10b09270fbd2bb",
+    "sha256": "21e96464cdd7d332c6a303d04e2b576271c461f9d083da426bb54a93de19d445",
     "text": true
   },
   "features/quick-links.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "0821413363e15943312c32a08719d59a1138eadd45c73f807eef949e4bb8e27b",
+    "sha256": "39472391d7882da51dc3bccdedf3c65f571271a02e62d47823f956b64027831e",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "bb2fc27a1fb63824241b224b3754a01494e47a1e4c6e6d7f6eb4ffda3bc0d8ff",
+    "sha256": "8b48acb7c0ec4d7af6960453a4b55996912e2831bf4c98f289170c2fca57fe78",
     "text": true
   },
   "ui/dates.js": {
