@@ -438,6 +438,8 @@ export function initializeChecklistTemplates() {
   $("shareFile").onclick = () => {
     try {
       download();
+      $("shareDialog").close();
+      showNotice("Checklist exported.");
     } catch (error) {
       $("shareError").textContent = error.message;
     }
