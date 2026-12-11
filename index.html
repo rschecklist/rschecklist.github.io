@@ -421,46 +421,48 @@
             </details>
           </div>
         </div>
-        <aside id="catalogueTip" aria-labelledby="catalogueTipTitle" hidden>
-          <div class="catalogue-tip-heading">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 7v14M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 5 5 5 0 0 1 5-5h2a2 2 0 0 1 2 2v13h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3z"
-              />
-            </svg>
-            <strong id="catalogueTipTitle">Make it your own</strong>
-            <button
-              id="catalogueTipClose"
-              type="button"
-              aria-label="Dismiss catalogue tip"
-            >
+        <div class="catalogue-tip-wrap">
+          <aside id="catalogueTip" aria-labelledby="catalogueTipTitle" hidden>
+            <div class="catalogue-tip-heading">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.8"
                 stroke-linecap="round"
+                stroke-linejoin="round"
                 aria-hidden="true"
               >
-                <path d="m6 6 12 12M18 6 6 18" />
+                <path
+                  d="M12 7v14M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 5 5 5 0 0 1 5-5h2a2 2 0 0 1 2 2v13h-4a5 5 0 0 0-5 3 5 5 0 0 0-5-3z"
+                />
               </svg>
-            </button>
-          </div>
-          <p role="status">
-            Explore more activities through
-            <strong>Add activity → Browse catalogue</strong> to customise your
-            routine.
-          </p>
-          <button id="catalogueTipDone" type="button">Got it</button>
-        </aside>
+              <strong id="catalogueTipTitle">Make it your own</strong>
+              <button
+                id="catalogueTipClose"
+                type="button"
+                aria-label="Dismiss catalogue tip"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            <p role="status">
+              Explore more activities through
+              <strong>Add activity → Browse catalogue</strong> to customise your
+              routine.
+            </p>
+            <button id="catalogueTipDone" type="button">Got it</button>
+          </aside>
+        </div>
         <div id="searchStatus" hidden>
           <span id="searchLabel" role="status"></span>
           <div id="filterChips" role="group" aria-label="Active filters"></div>

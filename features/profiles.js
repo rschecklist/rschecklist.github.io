@@ -225,25 +225,11 @@ function initializeCatalogueTip() {
   function position() {
     if (tip.hidden) return;
     const rect = trigger.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > innerHeight) {
-      tip.hidden = true;
-      return;
-    }
-    const left = Math.max(
-      12,
-      Math.min(rect.right - tip.offsetWidth, innerWidth - tip.offsetWidth - 12),
-    );
-    const below = rect.bottom + 10;
-    const above =
-      below + tip.offsetHeight > innerHeight &&
-      rect.top >= tip.offsetHeight + 10;
-    tip.style.left = `${left}px`;
-    tip.style.top = `${above ? rect.top - tip.offsetHeight - 10 : below}px`;
+    const bounds = tip.getBoundingClientRect();
     tip.style.setProperty(
       "--tip-arrow",
-      `${Math.max(12, Math.min(rect.left + rect.width / 2 - left, tip.offsetWidth - 12))}px`,
+      `${Math.max(12, Math.min(rect.left + rect.width / 2 - bounds.left, bounds.width - 12))}px`,
     );
-    tip.classList.toggle("above", above);
   }
   function dismiss(restoreFocus = false) {
     if (tip.hidden) return;
@@ -256,7 +242,6 @@ function initializeCatalogueTip() {
     if (menu.open) dismiss();
   });
   window.addEventListener("resize", position);
-  window.addEventListener("scroll", position, { capture: true, passive: true });
   new ResizeObserver(position).observe($("workspace"));
   return () => {
     tip.hidden = false;

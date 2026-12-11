@@ -2512,6 +2512,7 @@ dialog {
 
 body.compact #app,
 #trackerToolbar,
+.catalogue-tip-wrap,
 #searchStatus,
 #notesPage,
 #quickLinks {
@@ -2685,6 +2686,7 @@ body.edit #bulk {
 @container (max-width: 1020px) {
   body.compact #app,
   #trackerToolbar,
+  .catalogue-tip-wrap,
   #searchStatus,
   #notesPage,
   #quickLinks {
@@ -2699,6 +2701,7 @@ body.edit #bulk {
 @container (max-width: 480px) {
   body.compact #app,
   #trackerToolbar,
+  .catalogue-tip-wrap,
   #searchStatus,
   #notesPage,
   #quickLinks {
@@ -6183,16 +6186,16 @@ body.compact #app button.info:hover {
 }
 
 #catalogueTip {
-  position: fixed;
-  z-index: 16;
-  width: min(290px, calc(100vw - 24px));
+  position: relative;
+  width: min(290px, 100%);
+  margin-inline-start: auto;
+  margin-bottom: 14px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: var(--text);
   font-size: 13px;
-  box-shadow: 0 6px 20px #0003;
 }
 #catalogueTip::before {
   content: "";
@@ -6205,11 +6208,6 @@ body.compact #app button.info:hover {
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
   transform: translateX(-50%) rotate(45deg);
-}
-#catalogueTip.above::before {
-  top: auto;
-  bottom: -5px;
-  transform: translateX(-50%) rotate(225deg);
 }
 .catalogue-tip-heading {
   display: flex;
