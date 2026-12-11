@@ -43,6 +43,7 @@ function renderProfiles() {
   if (!firstSetupPending && dialog.hasAttribute("data-first-setup")) {
     dialog.close();
     dialog.removeAttribute("data-first-setup");
+    dialog.removeAttribute("closedby");
   }
   const rp = $("runePixels"),
     name = checklist.profiles[checklist.current].name;
@@ -136,6 +137,7 @@ function openProfileDialog(mode, id) {
   const first = mode === "first";
   const dialog = $("dlgP");
   dialog.toggleAttribute("data-first-setup", first);
+  if (first) dialog.setAttribute("closedby", "none");
   $("pTitle").textContent = first
     ? "Welcome to RSChecklist"
     : mode === "ren"
@@ -266,8 +268,9 @@ function initializeProfileDialog() {
     (cloudRetry.hidden ? cloudAuth : cloudRetry).click();
     syncSetupCloud();
   };
-  dialog.addEventListener("cancel", (event) => {
-    if (dialog.hasAttribute("data-first-setup")) event.preventDefault();
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && dialog.hasAttribute("data-first-setup"))
+      event.preventDefault();
   });
 
   $("fP").onsubmit = async (e) => {
