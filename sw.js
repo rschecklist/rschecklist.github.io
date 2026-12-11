@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "03ec805d9ddaed205d3c487ef20db8ab922efd35c2c0dc7a58ad2400ed33afb5";
+  "a1b2cf2af8a33303b511e718e96864882b3ac0c2f93450e5d2c9ae8897912377";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -76,7 +76,7 @@ const ASSETS = {
     "text": true
   },
   "features/checklist-templates.js": {
-    "sha256": "607ac8d69eafad55f48bbf72c92bf88b69c47be09d37289b623651c0e0ab069a",
+    "sha256": "9fce310e06ab072cbe2b093105b0fdff3afdf466fd102e750522ed83c1c0bfaf",
     "text": true
   },
   "features/cloud-entry.js": {
@@ -132,7 +132,7 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "4446ad441c42ac36899f1780a7f52ca47e9b8d1dc63df76a94520f6db6e8b77c",
+    "sha256": "d604888ab8c3b2fb63d6f128d9483ffc2386fcf493e798ba5a103b1575138b85",
     "text": true
   },
   "features/vacation.js": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "ccab327b7620f47a602eaa9b3924683519d459b0419817134cf5cb20dfb619db",
+    "sha256": "6759d751f26e4bd2165c66a4715c59fb04f8af6f27a67034c1974d640e0ae656",
     "text": true
   },
   "ui/dates.js": {
@@ -157,6 +157,10 @@ const ASSETS = {
   },
   "ui/dom.js": {
     "sha256": "68f51046a3217c41e936e5d0098e67f46045ccb467e73dc7836f8a40294e8b28",
+    "text": true
+  },
+  "ui/tracker-markup.js": {
+    "sha256": "945adaf2c2dec9dd483ec221d8bac523dd7205b8e5168c87dc47da5ff0959f92",
     "text": true
   },
   "ui/tracker-undo.js": {

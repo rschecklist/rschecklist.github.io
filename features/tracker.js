@@ -2,6 +2,10 @@ import { checkResets, vacationActive } from "../core/resets.js";
 import { formatDuration, resetDateFormat } from "../ui/dates.js";
 import { getTrackerView } from "../ui/tracker-view.js";
 import {
+  recurringTaskMarkup,
+  recurringSectionMarkup,
+} from "../ui/tracker-markup.js";
+import {
   clearUndo,
   hasBulkUndo,
   recordBulkUndo,
@@ -32,7 +36,6 @@ import {
   normalizePriority,
   normalizeAvailableDays,
   RECENT_ONE_TIME_LIMIT,
-  WIKI_S,
   autoWiki,
   builtinDefinitions,
   defaultTask,
@@ -64,18 +67,7 @@ import {
 import { renderProfiles } from "./profiles.js";
 import { syncView } from "./settings.js";
 import { syncQuickActions } from "./shortcuts.js";
-import {
-  $,
-  BOOK,
-  EYE,
-  EYEOFF,
-  ICO,
-  PEN,
-  TRASH,
-  UI_ICONS,
-  esc,
-  askConfirm,
-} from "../ui/dom.js";
+import { $, ICO, PEN, TRASH, UI_ICONS, esc, askConfirm } from "../ui/dom.js";
 
 let recurringTaskDrag;
 let openCatalogue;
@@ -90,13 +82,6 @@ function clearTaskSelection() {
 
 function activeTrackerView() {
   return getTrackerView(checklist.current);
-}
-
-function wikiBtn(t) {
-  if (!t.wiki) return `<span class="a wk ph" aria-hidden="true">${BOOK}</span>`;
-  const tt =
-    t.wiki.indexOf(WIKI_S) === 0 ? "Search the RS Wiki" : "Open wiki page";
-  return `<a class="a wk" href="${esc(t.wiki)}" target="_blank" rel="noopener" title="${tt}" aria-label="${tt}: ${esc(t.name)}">${BOOK}</a>`;
 }
 
 const priorityLabel = (value) => value.charAt(0).toUpperCase() + value.slice(1);
@@ -497,18 +482,15 @@ function createRecurringTaskRow(
     completionCycle !== cycleKey
   )
     row.classList.add("just");
-  const hasSubtasks = subs(task).length > 0,
-    canTapName = !hasSubtasks && !editMode && !locked;
-  const label = canTapName
-    ? `<label class="task-name-toggle" for="${checkboxId}">${esc(task.name)}</label>`
-    : hasSubtasks
-      ? ""
-      : esc(task.name);
-  const entryLink = task.url
-    ? `<a href="${esc(task.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`
-    : "";
-  row.innerHTML = `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)} complete" ${isDone ? "checked" : ""}><input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selectedTasks.has(task.id) ? "checked" : ""}><span class="n"><span class="activity-name-line"><b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button>` : ""}</span>${task.note ? `<span class="note">${esc(task.note)}</span>` : ""}</span>
-    <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>${wikiBtn(task)}<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button><button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`;
+  const hasSubtasks = subs(task).length > 0;
+  row.innerHTML = recurringTaskMarkup(task, {
+    checkboxId,
+    isDone,
+    selected: selectedTasks.has(task.id),
+    hasSubtasks,
+    editMode,
+    locked,
+  });
   const nameContainer = row.querySelector(".n");
   const availability = taskAvailability(task, now, cycleKey);
   if (availability) {
@@ -813,12 +795,21 @@ function renderRecurringSection(
       shopRuns.every((t) => activeTrackerView().openShopRuns.has(t.id));
   const collapsed =
     activeTrackerView().collapsedSections.has(cycleKey) && !trackerSearchQuery;
-  const sectionActions =
-    cycleKey.charAt(0).toUpperCase() + cycleKey.slice(1) + " actions";
   const resetDetail = `Next reset: ${resetDateFormat.format(CYCLES[cycleKey].next(activeProfileData.cycle[cycleKey]))}`;
-  section.innerHTML = `<div class="head"><button class="h2c" aria-label="Toggle ${CYCLES[cycleKey].title}" aria-expanded="${!collapsed}"><span class="section-icon">${ICO(UI_ICONS[cycleKey])}</span><span class="section-title">${CYCLES[cycleKey].title}<span class="section-chevron">${ICO('<path d="m6 9 6 6 6-6"/>')}</span></span></button><div class="section-total"><strong aria-label="${completedCount} of ${visibleTasks.length} entries complete" style="--count-width:${String(visibleTasks.length).length * 2 + 1}ch">${complete ? ICO('<path d="m5 12 4 4L19 6"/>') : ""}<span>${completedCount}/${visibleTasks.length}</span></strong></div><details class="section-menu"><summary title="${sectionActions}" aria-label="${sectionActions}">${ICO('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')}</summary><div class="section-actions"><button data-all ${visibleTasks.length ? "" : "disabled"}>${complete ? "Unmark all" : "Mark all complete"}</button>${shopRuns.length ? `<button data-shop-toggle ${trackerSearchQuery ? "disabled" : ""}>${allShopRunsOpen ? "Collapse" : "Expand"} all shop runs</button>` : ""}${hiddenCount && !editMode && !trackerSearchQuery ? `<button data-sh class="${showHidden ? "on" : ""}">${showHidden ? "Hide" : "Show"} hidden (${hiddenCount})</button>` : ""}<button class="ed" data-sel>Select all</button></div></details></div>
-      <div class="bar"><i style="width:${visibleTasks.length ? (completedCount / visibleTasks.length) * 100 : 0}%"></i></div><div class="sub" ${checklist.showResetCountdowns === false ? "hidden" : ""}><span class="reset-time" tabindex="0" role="group" aria-describedby="reset-detail-${cycleKey}">Resets in <span class="timer" data-k="${cycleKey}"></span><span class="reset-detail" id="reset-detail-${cycleKey}" role="tooltip">${esc(resetDetail)}</span></span></div><ul></ul>
-      <div class="add"><button type="button" data-new>＋ Add entry</button></div>`;
+  section.innerHTML = recurringSectionMarkup(cycleKey, {
+    completedCount,
+    total: visibleTasks.length,
+    complete,
+    collapsed,
+    hasShopRuns: shopRuns.length > 0,
+    allShopRunsOpen,
+    searching: Boolean(trackerSearchQuery),
+    hiddenCount,
+    showHidden,
+    editMode,
+    hideCountdowns: checklist.showResetCountdowns === false,
+    resetDetail,
+  });
   const streakDetails = () => {
     const unit = CYCLES[cycleKey].unit;
     $("streakTitle").textContent = CYCLES[cycleKey].title + " streak";

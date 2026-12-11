@@ -4795,7 +4795,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   font-weight: 650;
 }
 
-/* Notes: consistent theme-aware controls and centered toolbar icons. */
+/* Shared compact controls for the tracker, quick links, to-do, and notes. */
 #trackerToolbar :is(#vbtn, #edit, #vacationNav),
 #searchReset,
 #quickLinks #linkManage,
@@ -5871,10 +5871,13 @@ body.edit .activity-row-menu {
   width: 16px;
   height: 16px;
 }
+
+/* Tracker toolbar menu sizing and action overrides. */
 #workspaceMoreActions {
   min-width: 200px;
   max-width: calc(100vw - 24px);
 }
+
 #trackerToolbar #workspaceMoreActions :is(#edit, #vacationNav) {
   display: flex;
   justify-content: flex-start;
@@ -5884,16 +5887,19 @@ body.edit .activity-row-menu {
   background: transparent;
   font: 13px/1.4 var(--site-font);
 }
+
 #trackerToolbar
   #workspaceMoreActions
   :is(#edit, #vacationNav):hover:not(:disabled) {
   background: color-mix(in srgb, var(--text) 7%, var(--card));
   color: var(--text);
 }
+
 #trackerToolbar #edit[hidden],
 #trackerToolbar #templateMenu[hidden] {
   display: none;
 }
+
 #workspaceMoreActions hr {
   border: 0;
   border-top: 1px solid var(--line);
