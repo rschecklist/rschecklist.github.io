@@ -5815,7 +5815,12 @@ body.edit .activity-row-menu {
 #importActivities {
   max-height: 180px;
   overflow: auto;
-  padding-inline-start: 20px;
+  padding-inline-start: 0;
+  list-style: none;
+}
+#importActivities .template-option {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
 }
 #importFile[hidden] {
   display: none;

@@ -137,10 +137,48 @@ function initializeTooltips() {
   });
 }
 
+function handleDialogEnter(event) {
+  if (
+    event.key !== "Enter" ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const dialog = event.currentTarget;
+  const target = event.target;
+  if (!dialog.matches(":modal") || target.closest("dialog") !== dialog) return;
+  if (
+    target.isContentEditable ||
+    target.closest(
+      "textarea, select[multiple], button, a, summary, [role=button], [role=combobox], input[type=file], input[type=color], input[type=range]",
+    )
+  )
+    return;
+  const action = dialog.querySelector("[data-enter-action]:not([hidden])");
+  if (!action) return;
+  event.preventDefault();
+  if (
+    event.repeat ||
+    dialog.hasAttribute("data-busy") ||
+    action.matches(":disabled") ||
+    !action.getClientRects().length
+  )
+    return;
+  if (action.type === "submit" && action.form)
+    action.form.requestSubmit(action);
+  else action.click();
+}
+
 function initializeDialogDismissal() {
   initializeTooltips();
   // Dismiss modal dialogs only when a pointer gesture starts and ends outside.
   document.querySelectorAll("dialog").forEach((d) => {
+    d.addEventListener("keydown", handleDialogEnter);
     let outsideStart = false;
     const outside = (e) => {
       const r = d.getBoundingClientRect();

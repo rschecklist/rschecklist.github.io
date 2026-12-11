@@ -1,9 +1,5 @@
 import { CYCLES, DEFAULTS } from "../data/defaults.js";
-import {
-  activeProfileData,
-  checklist,
-  createDefaultProfile,
-} from "../core/state.js";
+import { activeProfileData, checklist } from "../core/state.js";
 import {
   announceSave,
   firstSetupPending,
@@ -163,49 +159,51 @@ function download() {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "rschecklist-template.json";
+  const filename = $("shareName")
+    .value.trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "");
+  a.download = `rschecklist-${filename || "template"}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function plan(profile, fresh, value) {
+function plan(profile, value) {
   const existing = Object.values(profile.tasks).flat();
-  const known = new Set(
-    existing.map(({ builtinId }) => builtinId).filter(Boolean),
+  const known = new Map(
+    existing
+      .filter((task) => task.builtinId)
+      .map((task) => [task.builtinId, task]),
   );
-  const custom = new Set(
-    cycles.flatMap((cycle) =>
-      profile.tasks[cycle]
-        .filter((task) => !task.builtinId)
-        .map((task) => `${cycle}:${task.name.trim().toLowerCase()}`),
-    ),
-  );
+  const custom = new Map();
+  for (const cycle of cycles) {
+    for (const task of profile.tasks[cycle]) {
+      if (task.builtinId) continue;
+      const key = `${cycle}:${task.name.trim().toLowerCase()}`;
+      if (!custom.has(key) || !task.hidden) custom.set(key, task);
+    }
+  }
   const reserved = reservedProfileEntryIds(profile);
   let added = 0,
+    shown = 0,
     skipped = 0;
   for (const entry of value.activities) {
     const { cycle, builtinId, name, priority } = entry;
     const key = `${cycle}:${name.toLowerCase()}`;
-    if (
-      builtinId
-        ? !fresh &&
-          (known.has(builtinId) || profile.seenBuiltinIds.includes(builtinId))
-        : custom.has(key)
-    ) {
+    const match = builtinId ? known.get(builtinId) : custom.get(key);
+    if (match?.hidden) {
+      match.hidden = false;
+      shown++;
+      continue;
+    }
+    if (match || (builtinId && profile.seenBuiltinIds.includes(builtinId))) {
       skipped++;
       continue;
     }
-    if (builtinId) {
-      for (const section of cycles)
-        profile.tasks[section] = profile.tasks[section].filter(
-          (task) => task.builtinId !== builtinId,
-        );
-      known.add(builtinId);
-      if (!profile.seenBuiltinIds.includes(builtinId))
-        profile.seenBuiltinIds.push(builtinId);
-    } else custom.add(key);
+    if (builtinId) profile.seenBuiltinIds.push(builtinId);
     const definition = builtins.get(builtinId);
-    profile.tasks[cycle].push({
+    const task = {
       id: allocateId(reserved),
       ...(builtinId
         ? {
@@ -230,28 +228,41 @@ function plan(profile, fresh, value) {
         name: subtaskName,
         note: "",
       })),
-    });
+    };
+    profile.tasks[cycle].push(task);
+    if (builtinId) known.set(builtinId, task);
+    else custom.set(key, task);
     added++;
   }
-  return { added, skipped };
+  return { added, shown, skipped };
+}
+
+function selectedTemplate() {
+  return {
+    ...template,
+    activities: template.activities.filter(
+      (_, index) =>
+        $("importActivities").querySelector(`[data-index="${index}"]`).checked,
+    ),
+  };
 }
 
 function preview() {
-  const fresh = $("importTarget").value === "new";
-  $("importNameField").hidden = !fresh;
   $("importSummary").textContent = "";
   $("importCommit").disabled = true;
   if (!template) return;
-  const result = plan(
-    fresh ? createDefaultProfile("blank") : structuredClone(activeProfileData),
-    fresh,
-    template,
-  );
+  const value = selectedTemplate();
+  const result = plan(structuredClone(activeProfileData), value);
   $("importSummary").textContent =
-    `${result.added} activities to add · ${result.skipped} existing or deleted activities skipped`;
+    result.added || result.shown
+      ? `${result.added} new · ${result.shown} hidden activities to show · ${result.skipped} existing or deleted activities skipped`
+      : value.activities.length
+        ? `No new activities to import. ${result.skipped} existing or deleted activities skipped.`
+        : "No activities selected.";
   $("importCommit").disabled =
     busy ||
-    !result.added ||
+    sourceProfile !== activeProfileData ||
+    !(result.added || result.shown) ||
     firstSetupPending ||
     vacationActive() ||
     localSaveBlocked();
@@ -267,9 +278,19 @@ function displayTemplate(value) {
     )
     .join(" · ");
   $("importActivities").replaceChildren(
-    ...value.activities.map((entry) => {
+    ...value.activities.map((entry, index) => {
       const li = document.createElement("li");
-      li.textContent = `${CYCLES[entry.cycle].title} — ${entry.name}`;
+      const label = document.createElement("label");
+      label.className = "template-option";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = true;
+      input.dataset.index = index;
+      label.append(
+        input,
+        document.createTextNode(`${CYCLES[entry.cycle].title} — ${entry.name}`),
+      );
+      li.append(label);
       return li;
     }),
   );
@@ -285,30 +306,28 @@ function openImport() {
   $("importFileName").textContent = "No file selected";
   $("importError").textContent = "";
   $("importPreview").hidden = true;
-  $("importTarget").value = "current";
-  $("importCharacterName").value = "";
+  $("importCharacter").textContent = checklist.profiles[checklist.current].name;
   sourceProfile = activeProfileData;
   preview();
   $("importDialog").showModal();
 }
 
 async function commit() {
-  if (busy || !template) return;
+  if (busy || !template || $("importCommit").disabled) return;
   busy = true;
   $("importDialog").setAttribute("data-busy", "");
   $("importCommit").disabled = true;
   $("importClose").disabled = true;
   $("importBrowse").disabled = true;
-  $("importTarget").disabled = true;
-  $("importCharacterName").disabled = true;
-  const value = template;
-  const fresh = $("importTarget").value === "new";
-  const name = $("importCharacterName").value.trim();
+  const source = template;
+  const value = selectedTemplate();
+  for (const input of $("importActivities").querySelectorAll("input"))
+    input.disabled = true;
   try {
     await withLocalWrite(() => {
       if (
         !$("importDialog").open ||
-        template !== value ||
+        template !== source ||
         sourceProfile !== activeProfileData ||
         firstSetupPending ||
         vacationActive() ||
@@ -318,15 +337,9 @@ async function commit() {
           "Checklist changed or saving is unavailable. Close this dialog and try again.",
         );
       const next = structuredClone(checklist);
-      if (fresh) {
-        next.current = allocateId(new Set(Object.keys(next.profiles)));
-        next.profiles[next.current] = {
-          name: name || `Character ${Object.keys(next.profiles).length + 1}`,
-          data: createDefaultProfile("blank"),
-        };
-      }
-      const result = plan(next.profiles[next.current].data, fresh, value);
-      if (!result.added) throw new Error("No new activities to import.");
+      const result = plan(next.profiles[next.current].data, value);
+      if (!(result.added || result.shown))
+        throw new Error("No new activities to import.");
       restoreChecklist(next);
     });
     clearUndoHistory();
@@ -343,8 +356,8 @@ async function commit() {
     $("importDialog").removeAttribute("data-busy");
     $("importClose").disabled = false;
     $("importBrowse").disabled = false;
-    $("importTarget").disabled = false;
-    $("importCharacterName").disabled = false;
+    for (const input of $("importActivities").querySelectorAll("input"))
+      input.disabled = false;
     preview();
   }
 }
@@ -385,7 +398,7 @@ export function initializeChecklistTemplates() {
         $("importError").textContent = error.message;
     }
   };
-  $("importTarget").onchange = preview;
+  $("importActivities").onchange = preview;
   $("importCommit").onclick = commit;
   $("importDialog").addEventListener("cancel", (event) => {
     if (busy) event.preventDefault();

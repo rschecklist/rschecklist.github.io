@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "b8729d45a8d4caef2baba82d2b83d9eaf916d9f30404037d11f8ab26f4347ff0";
+  "4a88510dd6667948d4d334116da365b9ab81f279072ccd0e02c58d20f4c75b36";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -76,7 +76,7 @@ const ASSETS = {
     "text": true
   },
   "features/checklist-templates.js": {
-    "sha256": "d3af459eb5e83ca164bce35736cb6eb5b57c701c5662bdd6a9355d3399757453",
+    "sha256": "f83a4dd1f2393e4375d911f6d1062782e363caa452910329a1507106e228bb6f",
     "text": true
   },
   "features/cloud-entry.js": {
@@ -120,7 +120,7 @@ const ASSETS = {
     "text": true
   },
   "features/quick-links.js": {
-    "sha256": "d619e6084764fbca318e08146d7fa2426f178ebede5d0947932053a415e94583",
+    "sha256": "887bc6a1ff00d2c84827a4678f6bf64a7986fff7a259e059c3452e5dfe0720a3",
     "text": true
   },
   "features/settings.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "903cf2ca3db4435ba70b3ffe41147c1a4621549328b6be86dfa6882a3cfbb588",
+    "sha256": "149a25515c1ae222c51013fbc16a82b3ff21fdf714c6a31c3ddff27f617e257a",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "d35557cd21ad7e9ff8d08f9fdc7f2ef0c474848e2cc9b6bd12c569501ae81448",
+    "sha256": "290bb4ede598e50cd51d1037c2ca163cf1e3830a67bc9d473b208dfb6f343834",
     "text": true
   },
   "ui/dates.js": {
@@ -156,7 +156,7 @@ const ASSETS = {
     "text": true
   },
   "ui/dom.js": {
-    "sha256": "cd1b7febbc48b88d8d3f1427ba7ca02839dc8e3ac14b39e381c48812b28589a6",
+    "sha256": "68f51046a3217c41e936e5d0098e67f46045ccb467e73dc7836f8a40294e8b28",
     "text": true
   },
   "ui/tracker-undo.js": {

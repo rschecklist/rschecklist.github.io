@@ -140,7 +140,7 @@ function createQuickLinks({
   function bmForm(x) {
     const form = document.createElement("form");
     form.className = "bm-form";
-    form.innerHTML = `<label>Name<input name="name" type="text" required maxlength="120"></label><label>Website URL<input name="url" type="url" required></label><div class="dialog-footer"><button type="button" class="dialog-back" data-cancel>Cancel</button><button type="button" data-delete data-destructive>Delete link</button><button type="submit">${x ? "Save link" : "Add link"}</button></div><div class="bm-error" role="alert"></div>`;
+    form.innerHTML = `<label>Name<input name="name" type="text" required maxlength="120"></label><label>Website URL<input name="url" type="url" required></label><div class="dialog-footer"><button type="button" class="dialog-back" data-cancel>Cancel</button><button type="button" data-delete data-destructive>Delete link</button><button type="submit" data-enter-action>${x ? "Save link" : "Add link"}</button></div><div class="bm-error" role="alert"></div>`;
     form.elements.name.value = x?.name || "";
     form.elements.url.value = x?.url || "";
     const del = form.querySelector("[data-delete]");

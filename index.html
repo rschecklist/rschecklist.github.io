@@ -1072,7 +1072,7 @@
           <button id="noteLinkCancel" class="dialog-back" type="button">
             Cancel
           </button>
-          <button type="submit">Add link</button>
+          <button type="submit" data-enter-action>Add link</button>
         </div>
       </form>
     </dialog>
@@ -1130,7 +1130,12 @@
       </div>
       <div class="dialog-footer">
         <button id="shareClose" class="dialog-back" type="button">Close</button>
-        <button id="shareFile" class="dialog-primary" type="button">
+        <button
+          id="shareFile"
+          class="dialog-primary"
+          type="button"
+          data-enter-action
+        >
           Export file
         </button>
       </div>
@@ -1179,20 +1184,10 @@
             <summary>Preview activities</summary>
             <ul id="importActivities"></ul>
           </details>
-          <label for="importTarget">Import into</label>
-          <select id="importTarget">
-            <option value="current">Current character</option>
-            <option value="new">New character</option>
-          </select>
-          <div id="importNameField" hidden>
-            <label for="importCharacterName">Character name (optional)</label
-            ><input
-              id="importCharacterName"
-              type="text"
-              maxlength="100"
-              placeholder="Enter RSN"
-            />
-          </div>
+          <p>
+            Import into current character:
+            <strong id="importCharacter"></strong>
+          </p>
           <p id="importSummary" role="status"></p>
           <p>
             Existing activities are preserved. Hidden or deleted built-ins are
@@ -1205,7 +1200,13 @@
         <button id="importClose" class="dialog-back" type="button">
           Cancel
         </button>
-        <button id="importCommit" class="dialog-primary" type="button" disabled>
+        <button
+          id="importCommit"
+          class="dialog-primary"
+          type="button"
+          disabled
+          data-enter-action
+        >
           Import checklist
         </button>
       </div>
@@ -1232,7 +1233,9 @@
           <button id="priorityCancel" class="dialog-back" type="button">
             Cancel
           </button>
-          <button class="dialog-primary" type="submit">Save priority</button>
+          <button class="dialog-primary" type="submit" data-enter-action>
+            Save priority
+          </button>
         </div>
       </form>
     </dialog>
@@ -1369,7 +1372,9 @@
         <div class="dialog-footer entry-footer">
           <button type="button" id="eC" class="dialog-back">Cancel</button
           ><button type="button" id="eDuplicate">Duplicate entry</button
-          ><button type="submit" id="eSave">Save entry</button>
+          ><button type="submit" id="eSave" data-enter-action>
+            Save entry
+          </button>
         </div>
       </form>
     </dialog>
@@ -1438,7 +1443,12 @@
           <button id="oneTimeCancel" class="dialog-back" type="button">
             Cancel
           </button>
-          <button id="oneTimeSave" class="dialog-primary" type="submit">
+          <button
+            id="oneTimeSave"
+            class="dialog-primary"
+            type="submit"
+            data-enter-action
+          >
             Add to-do
           </button>
         </div>
@@ -1738,7 +1748,9 @@
         </div>
         <div class="dialog-footer">
           <button type="button" id="pC" class="dialog-back">Cancel</button
-          ><button type="submit" id="pSave">Add character</button>
+          ><button type="submit" id="pSave" data-enter-action>
+            Add character
+          </button>
         </div>
       </form>
     </dialog>
@@ -1868,10 +1880,17 @@
       </form>
       <div class="dialog-footer vacation-footer">
         <button id="vacationClose" type="button">Close</button>
-        <button id="vacationSave" type="submit" form="vacationForm">
+        <button
+          id="vacationSave"
+          type="submit"
+          form="vacationForm"
+          data-enter-action
+        >
           Start vacation
         </button>
-        <button id="vacationStop" type="button" hidden>End vacation</button>
+        <button id="vacationStop" type="button" data-enter-action hidden>
+          End vacation
+        </button>
       </div>
     </dialog>
 
