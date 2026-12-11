@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "dd79fb61835b61e7ab8ee54acdd6704c277dc8ccf49810d5493cca5701312504";
+  "1fdf27ac0fcdaf82433b9e5bb199f778f8ca37b056f50d16b3ac7b8cd28167f3";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -64,7 +64,7 @@ const ASSETS = {
     "text": true
   },
   "data/defaults.js": {
-    "sha256": "0c5c4abe97ff5f6f8e649c4f5efe07ed137725b851a075d32134c6f049df7178",
+    "sha256": "ec134e835b4c18ea2d1939ac6d813ffdb6f4d94a4ce6473b1606c20f6596e022",
     "text": true
   },
   "features/activity-catalogue.js": {

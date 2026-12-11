@@ -483,6 +483,34 @@ const INITIAL_BUILTIN_IDS = Object.values(INITIAL_DEFAULTS)
   .flat()
   .map(({ builtinId }) => builtinId);
 
+const MAIN_PRESET_IDS = new Set([
+  "reaper-tasks",
+  "invention-machine",
+  "archaeology-research",
+  "player-owned-ports",
+  "player-owned-farm",
+  "herb-run",
+  "thalmunds-wares",
+  "herby-werby",
+  "penguin-hide-and-seek",
+  "tears-of-guthix",
+  "giant-oyster",
+  "god-statues",
+  "effigy-incubator",
+  "marketplace-free-items",
+]);
+const IRONMAN_PRESET_IDS = new Set([
+  ...MAIN_PRESET_IDS,
+  "nemi-forest",
+  "dream-of-iaia",
+  "fort-forinthry-bonus-xp",
+  "miscellania",
+  "rune-shop-run",
+  "broad-arrowheads",
+  "herblore-shop-run",
+  "troll-invasion",
+]);
+
 const DEFAULTS = {
   daily: structuredClone(INITIAL_DEFAULTS.daily),
   weekly: structuredClone(INITIAL_DEFAULTS.weekly).map((definition) =>
@@ -492,6 +520,16 @@ const DEFAULTS = {
   ),
   monthly: structuredClone(INITIAL_DEFAULTS.monthly),
 };
+
+for (const definition of Object.values(DEFAULTS).flat()) {
+  definition.presets = [
+    ...(MAIN_PRESET_IDS.has(definition.builtinId) ||
+    definition.builtinId === "clan-citadel-cap"
+      ? ["main"]
+      : []),
+    ...(IRONMAN_PRESET_IDS.has(definition.builtinId) ? ["ironman"] : []),
+  ];
+}
 
 // Reset times are UTC. Weekly resets Wednesday 00:00 UTC, monthly on the 1st.
 const WEEKLY_RESET_DAY = 3; // 0=Sun … 3=Wed
