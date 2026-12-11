@@ -12,8 +12,9 @@ import {
   allocateId,
   autoWiki,
   defaultTask,
-  normalizePriority,
   normalizeAvailableDays,
+  normalizePriority,
+  PRIORITIES,
   reservedProfileEntryIds,
   subs,
 } from "../core/tasks.js";
@@ -49,19 +50,30 @@ function validate(raw) {
     value?.type !== "rschecklist-template" ||
     value.version !== 1 ||
     !Array.isArray(value.activities) ||
-    !value.activities.length ||
     value.activities.length > 500
   )
     throw new Error("Unsupported or invalid checklist template.");
+  const { visibilityCycles } = value;
+  if (
+    (visibilityCycles !== undefined &&
+      (!Array.isArray(visibilityCycles) ||
+        !visibilityCycles.length ||
+        new Set(visibilityCycles).size !== visibilityCycles.length ||
+        visibilityCycles.some((cycle) => !cycles.includes(cycle)))) ||
+    (!value.activities.length && !visibilityCycles)
+  )
+    throw new Error("Invalid checklist visibility.");
   const ids = new Set();
   return {
     type: value.type,
     version: 1,
     name: text(value.name, 100),
+    ...(visibilityCycles ? { visibilityCycles } : {}),
     activities: value.activities.map((entry) => {
       if (
         !entry ||
         !cycles.includes(entry.cycle) ||
+        (visibilityCycles && !visibilityCycles.includes(entry.cycle)) ||
         !Array.isArray(entry.subs) ||
         entry.subs.length > 100
       )
@@ -88,7 +100,9 @@ function validate(raw) {
         cycle: entry.cycle,
         builtinId,
         name: text(entry.name, 250),
-        priority: normalizePriority(entry.priority),
+        ...(PRIORITIES.includes(entry.priority)
+          ? { priority: entry.priority }
+          : {}),
         subs: entry.subs.map((name) => text(name, 250)),
       };
     }),
@@ -98,31 +112,30 @@ function validate(raw) {
 function exportTemplate() {
   if (sourceProfile !== activeProfileData)
     throw new Error("Character changed. Reopen Share checklist.");
-  const activities = cycles
-    .filter((cycle) => $("share-" + cycle).checked)
-    .flatMap((cycle) =>
-      activeProfileData.tasks[cycle]
-        .filter(
-          (task) =>
-            !task.hidden && (task.builtinId || $("shareCustom").checked),
-        )
-        .map((task) => ({
-          cycle,
-          builtinId: task.builtinId,
-          name: task.name,
-          priority: normalizePriority(task.priority),
-          ...(cycle === "weekly" &&
-          !task.builtinId &&
-          task.availableDays?.length
-            ? { availableDays: task.availableDays }
-            : {}),
-          subs: subs(task).map(({ name }) => name),
-        })),
-    );
+  const visibilityCycles = cycles.filter(
+    (cycle) => $("share-" + cycle).checked,
+  );
+  const activities = visibilityCycles.flatMap((cycle) =>
+    activeProfileData.tasks[cycle]
+      .filter(
+        (task) => !task.hidden && (task.builtinId || $("shareCustom").checked),
+      )
+      .map((task) => ({
+        cycle,
+        builtinId: task.builtinId,
+        name: task.name,
+        priority: normalizePriority(task.priority),
+        ...(cycle === "weekly" && !task.builtinId && task.availableDays?.length
+          ? { availableDays: task.availableDays }
+          : {}),
+        subs: subs(task).map(({ name }) => name),
+      })),
+  );
   const value = {
     type: "rschecklist-template",
     version: 1,
     name: $("shareName").value,
+    visibilityCycles,
     activities,
   };
   return JSON.stringify(validate(JSON.stringify(value)));
@@ -138,7 +151,9 @@ function updateShare() {
     if ($("share-" + cycle).checked) count += n;
   }
   $("shareCount").textContent = `${count} activities selected`;
-  $("shareFile").disabled = !count || !$("shareName").value.trim();
+  $("shareFile").disabled =
+    !cycles.some((cycle) => $("share-" + cycle).checked) ||
+    !$("shareName").value.trim();
 }
 
 function openShare() {
@@ -169,7 +184,32 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function customActivityKey(cycle, name) {
+  return `${cycle}:${name.trim().toLowerCase()}`;
+}
+
 function plan(profile, value) {
+  const replacementCycles =
+    value.visibilityCycles ??
+    new Set(value.activities.map(({ cycle }) => cycle));
+  const visibleBuiltinIds = new Set();
+  const visibleCustomKeys = new Set();
+  for (const { builtinId, cycle, name } of value.activities) {
+    if (builtinId) visibleBuiltinIds.add(builtinId);
+    else visibleCustomKeys.add(customActivityKey(cycle, name));
+  }
+  let hidden = 0;
+  for (const cycle of replacementCycles) {
+    for (const task of profile.tasks[cycle]) {
+      const included = task.builtinId
+        ? visibleBuiltinIds.has(task.builtinId)
+        : visibleCustomKeys.has(customActivityKey(cycle, task.name));
+      if (!task.hidden && !included) {
+        task.hidden = true;
+        hidden++;
+      }
+    }
+  }
   const existing = Object.values(profile.tasks).flat();
   const known = new Map(
     existing
@@ -180,28 +220,35 @@ function plan(profile, value) {
   for (const cycle of cycles) {
     for (const task of profile.tasks[cycle]) {
       if (task.builtinId) continue;
-      const key = `${cycle}:${task.name.trim().toLowerCase()}`;
+      const key = customActivityKey(cycle, task.name);
       if (!custom.has(key) || !task.hidden) custom.set(key, task);
     }
   }
   const reserved = reservedProfileEntryIds(profile);
-  let added = 0,
-    shown = 0,
-    skipped = 0;
+  let added = 0;
+  let shown = 0;
+  const seenBuiltinIds = new Set(profile.seenBuiltinIds);
+  const priorityChanges = new Map();
   for (const entry of value.activities) {
     const { cycle, builtinId, name, priority } = entry;
-    const key = `${cycle}:${name.toLowerCase()}`;
+    const key = customActivityKey(cycle, name);
     const match = builtinId ? known.get(builtinId) : custom.get(key);
-    if (match?.hidden) {
-      match.hidden = false;
-      shown++;
+    if (match) {
+      if (builtinId && priority !== undefined) {
+        const previous = normalizePriority(match.priority);
+        if (previous !== priority) {
+          if (priority === "none") delete match.priority;
+          else match.priority = priority;
+          priorityChanges.set(builtinId, { previous, priority });
+        }
+      }
+      if (match.hidden) {
+        match.hidden = false;
+        shown++;
+      }
       continue;
     }
-    if (match || (builtinId && profile.seenBuiltinIds.includes(builtinId))) {
-      skipped++;
-      continue;
-    }
-    if (builtinId) profile.seenBuiltinIds.push(builtinId);
+    if (builtinId) seenBuiltinIds.add(builtinId);
     const definition = builtins.get(builtinId);
     const task = {
       id: allocateId(reserved),
@@ -219,7 +266,7 @@ function plan(profile, value) {
           : safeURL(definition?.wiki || autoWiki(name)),
       note: "",
       hidden: false,
-      ...(priority === "none" ? {} : { priority }),
+      ...(priority === undefined || priority === "none" ? {} : { priority }),
       ...(cycle === "weekly" && !builtinId && entry.availableDays?.length
         ? { availableDays: entry.availableDays }
         : {}),
@@ -234,12 +281,20 @@ function plan(profile, value) {
     else custom.set(key, task);
     added++;
   }
-  return { added, shown, skipped };
+  profile.seenBuiltinIds = [...seenBuiltinIds];
+  return { added, shown, hidden, priorityChanges };
+}
+
+function hasImportChanges({ added, shown, hidden, priorityChanges }) {
+  return added > 0 || shown > 0 || hidden > 0 || priorityChanges.size > 0;
 }
 
 function selectedTemplate() {
   return {
     ...template,
+    visibilityCycles: template.visibilityCycles ?? [
+      ...new Set(template.activities.map(({ cycle }) => cycle)),
+    ],
     activities: template.activities.filter(
       (_, index) =>
         $("importActivities").querySelector(`[data-index="${index}"]`).checked,
@@ -252,17 +307,19 @@ function preview() {
   $("importCommit").disabled = true;
   if (!template) return;
   const value = selectedTemplate();
+  if (template.activities.length && !value.activities.length) {
+    $("importSummary").textContent = "No activities selected.";
+    return;
+  }
   const result = plan(structuredClone(activeProfileData), value);
-  $("importSummary").textContent =
-    result.added || result.shown
-      ? `${result.added} new · ${result.shown} hidden activities to show · ${result.skipped} existing or deleted activities skipped`
-      : value.activities.length
-        ? `No new activities to import. ${result.skipped} existing or deleted activities skipped.`
-        : "No activities selected.";
+  const hasChanges = hasImportChanges(result);
+  $("importSummary").textContent = hasChanges
+    ? `${result.added} new · ${result.shown} to show · ${result.hidden} to hide · ${result.priorityChanges.size} priority updates`
+    : "No changes to import.";
   $("importCommit").disabled =
     busy ||
     sourceProfile !== activeProfileData ||
-    !(result.added || result.shown) ||
+    !hasChanges ||
     firstSetupPending ||
     vacationActive() ||
     localSaveBlocked();
@@ -270,6 +327,9 @@ function preview() {
 
 function displayTemplate(value) {
   template = value;
+  const { priorityChanges } = plan(structuredClone(activeProfileData), value);
+  const priorityLabel = (priority) =>
+    priority[0].toUpperCase() + priority.slice(1);
   $("importTemplateName").textContent = value.name;
   $("importCounts").textContent = cycles
     .map(
@@ -286,9 +346,15 @@ function displayTemplate(value) {
       input.type = "checkbox";
       input.checked = true;
       input.dataset.index = index;
+      const change = priorityChanges.get(entry.builtinId);
+      const description = change
+        ? ` · Update priority: ${priorityLabel(change.previous)} → ${priorityLabel(change.priority)}`
+        : "";
       label.append(
         input,
-        document.createTextNode(`${CYCLES[entry.cycle].title} — ${entry.name}`),
+        document.createTextNode(
+          `${CYCLES[entry.cycle].title} — ${entry.name}${description}`,
+        ),
       );
       li.append(label);
       return li;
@@ -338,8 +404,7 @@ async function commit() {
         );
       const next = structuredClone(checklist);
       const result = plan(next.profiles[next.current].data, value);
-      if (!(result.added || result.shown))
-        throw new Error("No new activities to import.");
+      if (!hasImportChanges(result)) throw new Error("No changes to import.");
       restoreChecklist(next);
     });
     clearUndoHistory();
