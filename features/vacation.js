@@ -18,9 +18,9 @@ function pendingVacation(now = Date.now()) {
 const utcDate = (timestamp) => new Date(timestamp).toISOString().slice(0, 10);
 
 function syncVacationSettings() {
-  const now = Date.now(),
-    period = pendingVacation(now),
-    today = utcDate(now);
+  const now = Date.now();
+  const period = pendingVacation(now);
+  const today = utcDate(now);
   $("vacationDates").hidden = !!period;
   $("vacationStop").hidden = !period;
   $("vacationSave").hidden = !!period;
@@ -52,9 +52,9 @@ function initializeVacationSettings() {
   $("vacationLength").onchange = syncVacationLength;
   $("vacationForm").onsubmit = (e) => {
     e.preventDefault();
-    const now = Date.now(),
-      date = $("vacationStart").value,
-      start = Date.parse(date + "T00:00:00Z");
+    const now = Date.now();
+    const date = $("vacationStart").value;
+    const start = Date.parse(date + "T00:00:00Z");
     const length = $("vacationLength").value;
     const days =
       length === "custom" ? $("vacationDays").valueAsNumber : Number(length);
@@ -87,8 +87,8 @@ function initializeVacationSettings() {
     render();
   };
   $("vacationStop").onclick = () => {
-    const now = Date.now(),
-      period = pendingVacation(now);
+    const now = Date.now();
+    const period = pendingVacation(now);
     if (!period) return syncVacationSettings();
     if (period.start >= now)
       checklist.vacations = vacationPeriods().filter((item) => item !== period);

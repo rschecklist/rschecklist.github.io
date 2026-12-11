@@ -2,11 +2,11 @@ import { localSaveBlocked } from "../core/storage.js";
 import { $, showNotice } from "../ui/dom.js";
 
 function initializeInstall() {
-  const UA = navigator.userAgent,
-    IOS =
-      /iPad|iPhone|iPod/.test(UA) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
-    MOBILE = IOS || /Android|Mobi/i.test(UA);
+  const UA = navigator.userAgent;
+  const IOS =
+    /iPad|iPhone|iPod/.test(UA) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const MOBILE = IOS || /Android|Mobi/i.test(UA);
   const standalone = () =>
     navigator.standalone === true ||
     !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);

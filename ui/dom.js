@@ -69,7 +69,9 @@ function showNotice(message, tone = "info") {
   el.textContent = message;
   el.hidden = false;
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => (el.hidden = true), 6500);
+  noticeTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 6500);
 }
 
 function initializeNotice() {

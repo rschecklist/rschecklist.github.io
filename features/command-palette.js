@@ -6,20 +6,20 @@ function initializeCommandPalette({
   closeMenu,
   closeDrawer,
 }) {
-  const dlg = $("palette"),
-    input = $("palQuery"),
-    results = $("palResults");
-  let items = [],
-    active = 0,
-    previous = null,
-    recent = [];
+  const dlg = $("palette");
+  const input = $("palQuery");
+  const results = $("palResults");
+  let items = [];
+  let active = 0;
+  let previous = null;
+  let recent = [];
   try {
     recent = JSON.parse(localStorage.getItem("ozvault-palette-recent") || "[]");
     if (!Array.isArray(recent)) recent = [];
   } catch {}
   function score(c, q) {
-    const name = c.name.toLowerCase(),
-      hay = (name + " " + c.group + " " + c.extra).toLowerCase();
+    const name = c.name.toLowerCase();
+    const hay = (name + " " + c.group + " " + c.extra).toLowerCase();
     if (!q) return 0;
     if (name === q) return 100;
     if (name.startsWith(q)) return 80;
@@ -31,8 +31,8 @@ function initializeCommandPalette({
     return i === q.length ? 10 : -1;
   }
   function draw() {
-    const raw = input.value.trim(),
-      q = raw.toLowerCase();
+    const raw = input.value.trim();
+    const q = raw.toLowerCase();
     const all = getCommands();
     const matches = q
       ? all
@@ -93,10 +93,10 @@ function initializeCommandPalette({
         option.id = "pal-option-" + index;
         option.className = "pal-option";
         option.setAttribute("role", "option");
-        const icon = document.createElement("span"),
-          copy = document.createElement("span"),
-          name = document.createElement("strong"),
-          detail = document.createElement("small");
+        const icon = document.createElement("span");
+        const copy = document.createElement("span");
+        const name = document.createElement("strong");
+        const detail = document.createElement("small");
         icon.className = "pal-icon";
         icon.setAttribute("aria-hidden", "true");
         icon.innerHTML = renderIcon(command.icon);

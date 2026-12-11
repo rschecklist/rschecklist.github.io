@@ -107,9 +107,9 @@ function celebrate(sec) {
   burst.className = "celebration";
   burst.setAttribute("aria-hidden", "true");
   for (let i = 0; i < 28; i++) {
-    const piece = document.createElement("i"),
-      angle = (Math.PI * 2 * i) / 28,
-      dist = 35 + Math.random() * 90;
+    const piece = document.createElement("i");
+    const angle = (Math.PI * 2 * i) / 28;
+    const dist = 35 + Math.random() * 90;
     piece.style.setProperty("--dx", Math.cos(angle) * dist + "px");
     piece.style.setProperty("--dy", Math.sin(angle) * dist - 25 + "px");
     piece.style.setProperty("--spin", Math.random() * 720 - 360 + "deg");
@@ -167,9 +167,9 @@ function bindSwipe(li, onRight) {
         clear();
         return;
       }
-      const t = e.touches[0],
-        dx = t.clientX - start.x,
-        dy = t.clientY - start.y;
+      const t = e.touches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
       if (!start.locked) {
         if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
           clear();
@@ -196,8 +196,8 @@ function bindSwipe(li, onRight) {
       const touch = Array.from(e.changedTouches).find(
         (changedTouch) => changedTouch.identifier === start.id,
       );
-      const dx = touch ? touch.clientX - start.x : 0,
-        dy = touch ? touch.clientY - start.y : 0;
+      const dx = touch ? touch.clientX - start.x : 0;
+      const dy = touch ? touch.clientY - start.y : 0;
       const valid =
         start.locked && Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.5;
       clear();
@@ -243,8 +243,8 @@ function openOneTimeEditor(entry = null) {
 function removeOneTime(entry, completed) {
   const index = activeProfileData.oneTime.indexOf(entry);
   if (index < 0) return;
-  const list = $("oneTimeList"),
-    panel = $("oneTime");
+  const list = $("oneTimeList");
+  const panel = $("oneTime");
   const position = Array.from(list.children).findIndex(
     (row) => row.dataset.taskId === entry.id,
   );
@@ -278,16 +278,16 @@ function restoreOneTime(entry) {
 }
 
 function renderOneTimeRecent(hidden) {
-  const recent = $("oneTimeRecent"),
-    list = $("oneTimeRecentList");
+  const recent = $("oneTimeRecent");
+  const list = $("oneTimeRecentList");
   recent.hidden = hidden || !activeProfileData.oneTimeRecent.length;
   list.replaceChildren();
   if (recent.hidden) return;
   for (const entry of activeProfileData.oneTimeRecent) {
-    const row = document.createElement("li"),
-      label = document.createElement("label");
-    const checkbox = document.createElement("input"),
-      name = document.createElement("span");
+    const row = document.createElement("li");
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    const name = document.createElement("span");
     checkbox.type = "checkbox";
     checkbox.checked = true;
     checkbox.setAttribute("aria-label", entry.name + " (uncheck to reopen)");
@@ -373,16 +373,16 @@ function oneTimeGrip(entry, entries, list, row) {
 }
 
 function renderOneTime(query, editMode) {
-  const panel = $("oneTime"),
-    list = $("oneTimeList");
+  const panel = $("oneTime");
+  const list = $("oneTimeList");
   const entries = activeProfileData.oneTime;
   const canReorder = entries.length > 1 && !query;
   const rows = [];
   entries.forEach((entry) => {
     const { id, name } = entry;
     if (query && !name.toLowerCase().includes(query)) return;
-    const row = document.createElement("li"),
-      checkbox = document.createElement("input");
+    const row = document.createElement("li");
+    const checkbox = document.createElement("input");
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "a del";
@@ -405,8 +405,8 @@ function renderOneTime(query, editMode) {
         row.classList.toggle("sel", checkbox.checked);
         updateBulk();
       };
-      const title = document.createElement("span"),
-        edit = document.createElement("button");
+      const title = document.createElement("span");
+      const edit = document.createElement("button");
       title.className = "n";
       title.textContent = name;
       edit.type = "button";
@@ -431,8 +431,8 @@ function renderOneTime(query, editMode) {
     label.className = "task-name-toggle";
     label.htmlFor = checkbox.id;
     label.textContent = name;
-    const title = document.createElement("span"),
-      text = document.createElement("b");
+    const title = document.createElement("span");
+    const text = document.createElement("b");
     title.className = "n";
     text.append(label);
     title.append(text);
@@ -447,8 +447,8 @@ function renderOneTime(query, editMode) {
   });
   list.replaceChildren(...rows);
   panel.hidden = !!query && !rows.length;
-  const empty = $("oneTimeEmpty"),
-    add = $("oneTimeAdd");
+  const empty = $("oneTimeEmpty");
+  const add = $("oneTimeAdd");
   empty.hidden = entries.length > 0 || !!query;
   empty.querySelector("strong").textContent = activeProfileData.oneTimeRecent
     .length
@@ -650,8 +650,8 @@ function createRecurringTaskRow(
     if (!recurringTaskDrag) return;
     e.preventDefault();
     e.stopPropagation();
-    const droppedTask = recurringTaskDrag,
-      after = taskDropSide(row, e) === "after";
+    const droppedTask = recurringTaskDrag;
+    const after = taskDropSide(row, e) === "after";
     setTaskDropTarget();
     recurringTaskDrag = null;
     moveTask(droppedTask.cycle, droppedTask.taskId, cycleKey, task.id, after);
@@ -728,10 +728,10 @@ function createRecurringTaskRow(
       const texts = [];
       while (walker.nextNode()) texts.push(walker.currentNode);
       for (const text of texts) {
-        const raw = text.nodeValue,
-          lower = raw.toLowerCase();
-        let pos = 0,
-          at;
+        const raw = text.nodeValue;
+        const lower = raw.toLowerCase();
+        let pos = 0;
+        let at;
         const frag = document.createDocumentFragment();
         while ((at = lower.indexOf(query, pos)) !== -1) {
           frag.append(raw.slice(pos, at));
@@ -769,30 +769,30 @@ function renderRecurringSection(
     section.id = "tracker-daily";
     section.tabIndex = -1;
   }
-  const tasks = activeProfileData.tasks[cycleKey],
-    done = activeProfileData.done[cycleKey];
-  const hiddenCount = tasks.filter((t) => t.hidden).length,
-    shownTasks = [],
-    showHidden = !!activeProfileData.showHidden[cycleKey];
+  const tasks = activeProfileData.tasks[cycleKey];
+  const done = activeProfileData.done[cycleKey];
+  const hiddenCount = tasks.filter((t) => t.hidden).length;
+  const shownTasks = [];
+  const showHidden = !!activeProfileData.showHidden[cycleKey];
   const completedCount = visibleTasks.filter((t) =>
-      isComplete(done, t.id),
-    ).length,
-    complete =
-      visibleTasks.length > 0 && completedCount === visibleTasks.length;
+    isComplete(done, t.id),
+  ).length;
+  const complete =
+    visibleTasks.length > 0 && completedCount === visibleTasks.length;
   section.dataset.k = cycleKey;
   section.toggleAttribute(
     "data-incomplete",
     completedCount < visibleTasks.length,
   );
   section.classList.toggle("empty-section", !tasks.length);
-  const currentStreak = curStreak(cycleKey),
-    bestStreak = activeProfileData.streak[cycleKey]
-      ? activeProfileData.streak[cycleKey].best
-      : 0;
-  const shopRuns = tasks.filter((t) => subs(t).length),
-    allShopRunsOpen =
-      shopRuns.length > 0 &&
-      shopRuns.every((t) => activeTrackerView().openShopRuns.has(t.id));
+  const currentStreak = curStreak(cycleKey);
+  const bestStreak = activeProfileData.streak[cycleKey]
+    ? activeProfileData.streak[cycleKey].best
+    : 0;
+  const shopRuns = tasks.filter((t) => subs(t).length);
+  const allShopRunsOpen =
+    shopRuns.length > 0 &&
+    shopRuns.every((t) => activeTrackerView().openShopRuns.has(t.id));
   const collapsed =
     activeTrackerView().collapsedSections.has(cycleKey) && !trackerSearchQuery;
   const resetDetail = `Next reset: ${resetDateFormat.format(CYCLES[cycleKey].next(activeProfileData.cycle[cycleKey]))}`;
@@ -930,8 +930,8 @@ function renderRecurringSection(
   if (!shownTasks.length && !trackerSearchQuery) {
     const empty = document.createElement("li");
     empty.className = "empty-state";
-    const message = document.createElement("span"),
-      action = document.createElement("button");
+    const message = document.createElement("span");
+    const action = document.createElement("button");
     action.type = "button";
     if (!tasks.length || (hiddenCount && !showHidden && !visibleTasks.length)) {
       message.textContent = `No ${cycleKey} activities yet`;
@@ -1043,8 +1043,8 @@ function render(now = new Date()) {
   syncSidebar();
   syncWorkspaceViews();
   document.body.classList.toggle("searching", !!trackerSearchQuery);
-  const editMode = document.body.classList.contains("edit"),
-    query = trackerSearchQuery.toLowerCase();
+  const editMode = document.body.classList.contains("edit");
+  const query = trackerSearchQuery.toLowerCase();
   const blankPreset = activeProfileData.preset === "blank";
   const firstUse =
     !editMode &&
@@ -1057,11 +1057,11 @@ function render(now = new Date()) {
           !activeProfileData.showHidden[cycle] &&
           tasks.every((task) => task.builtinId && task.hidden)),
     );
-  const app = $("app"),
-    bulk = $("bulk"),
-    vacationBanner = $("vacationBanner"),
-    firstTask = $("firstTask"),
-    oneTime = $("oneTime");
+  const app = $("app");
+  const bulk = $("bulk");
+  const vacationBanner = $("vacationBanner");
+  const firstTask = $("firstTask");
+  const oneTime = $("oneTime");
   bulk.hidden = !editMode;
   firstTask.hidden = !firstUse;
   firstTask.tabIndex = -1;
@@ -1170,8 +1170,8 @@ function render(now = new Date()) {
   const chips = $("filterChips");
   chips.replaceChildren(
     ...filters.map(([label, remove]) => {
-      const button = document.createElement("button"),
-        icon = document.createElement("span");
+      const button = document.createElement("button");
+      const icon = document.createElement("span");
       button.type = "button";
       button.textContent = label;
       button.setAttribute("aria-label", `Remove filter: ${label}`);
@@ -1275,9 +1275,9 @@ function tick(now = new Date()) {
 
 function updateCountdowns(now) {
   document.querySelectorAll(".timer").forEach((el) => {
-    const k = el.dataset.k,
-      l = CYCLES[k].last(now),
-      ms = CYCLES[k].next(l) - now.getTime();
+    const k = el.dataset.k;
+    const l = CYCLES[k].last(now);
+    const ms = CYCLES[k].next(l) - now.getTime();
     const countdown = formatDuration(ms);
     if (el.textContent !== countdown) el.textContent = countdown;
     const sc = el.closest("section");
@@ -1289,9 +1289,9 @@ function updateCountdowns(now) {
   });
 }
 
-let editedTask = null,
-  adding = false,
-  draftSubs = [];
+let editedTask = null;
+let adding = false;
+let draftSubs = [];
 
 function drawSubs() {
   $("subError").textContent = "";
@@ -1304,13 +1304,13 @@ function drawSubs() {
     row.className = "subeditor";
     row.innerHTML = `<input type="text" placeholder="Subtask name" aria-label="Subtask name" value="${esc(s.name)}"><input type="text" placeholder="Notes (optional)" aria-label="Subtask notes" value="${esc(s.note || "")}"><button type="button" data-remove>Remove</button>`;
     const inputs = row.querySelectorAll("input");
-    ["name", "note"].forEach(
-      (k, j) =>
-        (inputs[j].oninput = () => {
-          s[k] = inputs[j].value;
-          if (k === "name") $("subError").textContent = "";
-        }),
-    );
+    ["name", "note"].forEach((field, index) => {
+      const input = inputs[index];
+      input.oninput = () => {
+        s[field] = input.value;
+        if (field === "name") $("subError").textContent = "";
+      };
+    });
     row.querySelector("[data-remove]").onclick = () => {
       draftSubs.splice(i, 1);
       drawSubs();
@@ -1324,9 +1324,9 @@ function openNewEntry(k) {
 }
 
 function updateEntryDuplicateHint() {
-  const hint = $("entryDuplicateHint"),
-    name = $("eN").value.trim().toLowerCase(),
-    k = $("eL").value;
+  const hint = $("entryDuplicateHint");
+  const name = $("eN").value.trim().toLowerCase();
+  const k = $("eL").value;
   const duplicate =
     !!name &&
     activeProfileData.tasks[k]?.some(
@@ -1340,8 +1340,8 @@ function updateEntryDuplicateHint() {
 
 function openPriority(cycle, task) {
   if (vacationActive() || isTaskEditable(task)) return;
-  const dialog = $("priorityDialog"),
-    profile = activeProfileData;
+  const dialog = $("priorityDialog");
+  const profile = activeProfileData;
   $("priorityActivityName").textContent = task.name;
   $("protectedPriority").value = normalizePriority(task.priority);
   $("priorityForm").onsubmit = (event) => {
@@ -1487,14 +1487,14 @@ function markReorderTarget(rows, from, event) {
 
 function moveTask(fk, id, tk, target, after = false) {
   if (vacationActive() || target === id) return;
-  const from = activeProfileData.tasks[fk],
-    i = from.findIndex((x) => x.id === id);
+  const from = activeProfileData.tasks[fk];
+  const i = from.findIndex((x) => x.id === id);
   if (i < 0 || (fk !== tk && !isTaskEditable(from[i]))) return;
   const [t] = from.splice(i, 1);
   if (fk !== tk) clearTask(t, activeProfileData.done[fk]);
   if (tk !== "weekly") delete t.availableDays;
-  const to = activeProfileData.tasks[tk],
-    j = target ? to.findIndex((x) => x.id === target) : -1;
+  const to = activeProfileData.tasks[tk];
+  const j = target ? to.findIndex((x) => x.id === target) : -1;
   to.splice(j < 0 ? to.length : j + Number(after), 0, t);
   saveTracker();
   render();
@@ -1519,10 +1519,10 @@ function selectedOneTime() {
 
 function updateBulk() {
   if ($("bulk").hidden) return;
-  const selected = selTasks(),
-    oneTimeCount = selectedOneTime().length;
-  const total = selected.length + oneTimeCount,
-    canChangeSection = selected.length > 0 && !oneTimeCount;
+  const selected = selTasks();
+  const oneTimeCount = selectedOneTime().length;
+  const total = selected.length + oneTimeCount;
+  const canChangeSection = selected.length > 0 && !oneTimeCount;
   const count = total + " selected";
   if ($("bcnt").textContent !== count) $("bcnt").textContent = count;
   $("bClr").disabled = $("bDel").disabled = !total;
@@ -1620,9 +1620,9 @@ function initializeTrackerEditing() {
       $("subError").textContent = "Add at least one named subtask.";
       return;
     }
-    const d = activeProfileData.done[editingCycle],
-      wasDone = isComplete(d, editedTask.id),
-      old = subs(editedTask);
+    const d = activeProfileData.done[editingCycle];
+    const wasDone = isComplete(d, editedTask.id);
+    const old = subs(editedTask);
     recordProfileUndo(adding ? "Entry added" : "Entry edited");
     for (const s of old) if (!next.some((x) => x.id === s.id)) delete d[s.id];
     editedTask.name = n;
@@ -1718,9 +1718,9 @@ function initializeTrackerEditing() {
     $("eW").focus();
   };
   {
-    const header = $("hdr"),
-      toolbar = $("trackerToolbar"),
-      workspace = $("workspace");
+    const header = $("hdr");
+    const toolbar = $("trackerToolbar");
+    const workspace = $("workspace");
     const updateStickyOffsets = () => {
       workspace.style.setProperty(
         "--tracker-sticky-top",
@@ -1860,8 +1860,8 @@ function initializeBulkActions() {
     );
   };
   $("bDel").onclick = async () => {
-    const L = selTasks(),
-      oneTime = selectedOneTime();
+    const L = selTasks();
+    const oneTime = selectedOneTime();
     const count = L.length + oneTime.length;
     if (!count) return;
     const profile = activeProfileData;

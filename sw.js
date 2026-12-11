@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "1fdf27ac0fcdaf82433b9e5bb199f778f8ca37b056f50d16b3ac7b8cd28167f3";
+  "836b22467c9e592d03ccaef30299a327f08d6de21406a312d9ca1e21a1064999";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -72,7 +72,7 @@ const ASSETS = {
     "text": true
   },
   "features/backup.js": {
-    "sha256": "f5dfe41722f2d504460a4e0326f77de3bf96440491c2effbcdc3ea58ec3c918c",
+    "sha256": "7c1546a49753f1e2deb75c167de3219fea5b9dd7ecefc756346dff85a3cfa2d2",
     "text": true
   },
   "features/checklist-templates.js": {
@@ -88,43 +88,43 @@ const ASSETS = {
     "text": true
   },
   "features/cloud.js": {
-    "sha256": "ea1591a74e321fdc8cfc34fac001191327d8cce47f03150cedc0f187cce75370",
+    "sha256": "59355f42f39b7ccf552104f5f846fc2be8f1140874f0d3e63a3b92a0ec8b57f6",
     "text": true
   },
   "features/command-palette.js": {
-    "sha256": "a592f4b7507ce07915fbfb314bd0ac1801bed0fa4a0c3e613ddfaa0b1f40110e",
+    "sha256": "3d9a45d18e2af8235d22102eb7e08b89394557e59da88ad8ddbefe0c638f870c",
     "text": true
   },
   "features/install.js": {
-    "sha256": "84f1f4cb19527cad5d44d221d631a2596a6c16b0f4b5d6de71e0d428f6571050",
+    "sha256": "f81e093f680fb15bc61fecfd9fe7c56ca11726176ef5e3a75a6ed1f936772c4b",
     "text": true
   },
   "features/navigation.js": {
-    "sha256": "ab169b752b2e7d7848d78f33182aeb590275ac0f11449fc825a508cd1d0a2533",
+    "sha256": "9efb3efbf6e1102ebf0a57159d48a7d112062019cbe8f8822d06854eb0ef301d",
     "text": true
   },
   "features/note-content.js": {
-    "sha256": "373b920846c9f6fce233aab90ef9189cd5b6f1230b169b2cbc8b435d1b960186",
+    "sha256": "2dc99de32ece088361679ce9a4e5085d707fc9200949efabc6c5801fbdb399cb",
     "text": true
   },
   "features/notes.js": {
-    "sha256": "5216d74fde6e02b1ca51bb50a7c69af3299f221cc5f3ae9b224f01a1e2ea8a6c",
+    "sha256": "5203dd91f7894d88d8a82133388243810309a5ef02cc327704794f365eb78414",
     "text": true
   },
   "features/notifications.js": {
-    "sha256": "fc1125a9045d5dbf5fca11d138ad5462d88611c4ac33e015e2d1d728ba012602",
+    "sha256": "0a6f6298c23d5bfa59f527c245a0cb2b9b8730a9d6bb402c632479100f090789",
     "text": true
   },
   "features/profiles.js": {
-    "sha256": "bb1a9807e49e166cc9220f1d93dc975a444fc45fc764135990519cdf42ad3030",
+    "sha256": "bf0bfe950c975dcd1298bd8519b7e8a9a8f96f3559b9cd1e2a02096bf4d4e16d",
     "text": true
   },
   "features/quick-links.js": {
-    "sha256": "887bc6a1ff00d2c84827a4678f6bf64a7986fff7a259e059c3452e5dfe0720a3",
+    "sha256": "2105d17ef5ce46be1f440d680c78620a9dd275c225d004280620e8c4a662299a",
     "text": true
   },
   "features/settings.js": {
-    "sha256": "c194a117ae2c72f1235f6bba97a6fd8e5713886b4b600ad48b5b01876265cfe8",
+    "sha256": "dc2b7b7225947aa50099839169557e5994f5d8ab64567ce960e36e2991b87909",
     "text": true
   },
   "features/shortcuts.js": {
@@ -132,11 +132,11 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "d604888ab8c3b2fb63d6f128d9483ffc2386fcf493e798ba5a103b1575138b85",
+    "sha256": "12530e4097842e42be72765ce5bb25afd3cf8a3275e59ebc525e54b2584eae93",
     "text": true
   },
   "features/vacation.js": {
-    "sha256": "21e02468d4d60054ef9aab96f4efca89239a40d2dacfc9fb899962785870c648",
+    "sha256": "a2353142826a791bb685ff0ab80df36a242c7f0dbf0c60fc10ed89b1070061a6",
     "text": true
   },
   "index.html": {
@@ -148,15 +148,15 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "6759d751f26e4bd2165c66a4715c59fb04f8af6f27a67034c1974d640e0ae656",
+    "sha256": "5b83cce4605dce13e16f5c8a2a27f4d301627f4e3a6ce9eb698e594c7a21a28d",
     "text": true
   },
   "ui/dates.js": {
-    "sha256": "259ec84b909628f29ea184b3dd7b132e5bb035423c5a3b72d3b4047f7d5e618b",
+    "sha256": "d5273c6346df3046771468388563b55f2d2101595bc48f238ac804587f2a64e4",
     "text": true
   },
   "ui/dom.js": {
-    "sha256": "68f51046a3217c41e936e5d0098e67f46045ccb467e73dc7836f8a40294e8b28",
+    "sha256": "1841aeed07c785ba494797925f1d53fd2b53ccdbb7e938670fb029aa95b116cc",
     "text": true
   },
   "ui/tracker-markup.js": {

@@ -35,9 +35,9 @@ function cleanNotes(html) {
         el.replaceWith(...el.childNodes);
         continue;
       }
-      const href = el.tagName === "A" ? safeURL(el.getAttribute("href")) : "",
-        check = el.tagName === "SPAN" && el.hasAttribute("data-note-check"),
-        checked = el.getAttribute("data-note-check") === "1";
+      const href = el.tagName === "A" ? safeURL(el.getAttribute("href")) : "";
+      const check = el.tagName === "SPAN" && el.hasAttribute("data-note-check");
+      const checked = el.getAttribute("data-note-check") === "1";
       for (const at of [...el.attributes]) el.removeAttribute(at.name);
       if (href) {
         el.href = href;

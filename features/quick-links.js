@@ -21,8 +21,8 @@ function createQuickLinks({
     return Array.from(initials.toUpperCase()).slice(0, 2).join("") || "?";
   }
   function loadLinkIcon(container, hostname) {
-    const image = document.createElement("img"),
-      initials = container.querySelector("span");
+    const image = document.createElement("img");
+    const initials = container.querySelector("span");
     image.alt = "";
     image.loading = "lazy";
     image.referrerPolicy = "no-referrer";
@@ -49,8 +49,8 @@ function createQuickLinks({
       target === "_blank"
         ? '<span class="quick-out" role="img" aria-label="Opens in a new tab">↗</span>'
         : "";
-    const list = $("linkList"),
-      items = links();
+    const list = $("linkList");
+    const items = links();
     list.replaceChildren();
     $("linkCount").textContent = items.length + " websites";
     const grid = document.createElement("div");
@@ -76,18 +76,18 @@ function createQuickLinks({
       list.innerHTML = `<div class="page-empty">${icon('<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>')}<strong>No saved links yet</strong><span>Add your first website from Manage links.</span></div>`;
   }
 
-  const bm = $("linkDialog"),
-    bmList = $("bmList");
-  let bmRoot = null,
-    bmEdit = undefined,
-    bmDrag = null;
+  const bm = $("linkDialog");
+  const bmList = $("bmList");
+  let bmRoot = null;
+  let bmEdit = undefined;
+  let bmDrag = null;
   function bmSay(t) {
     $("bmStatus").textContent = t;
   }
   function bmMove(x, j) {
     if (getRoot() !== bmRoot) return;
-    const a = links(),
-      i = a.indexOf(x);
+    const a = links();
+    const i = a.indexOf(x);
     if (i < 0 || j < 0 || j >= a.length || i === j) return;
     a.splice(i, 1);
     a.splice(j, 0, x);
@@ -170,8 +170,8 @@ function createQuickLinks({
     form.onsubmit = (e) => {
       e.preventDefault();
       if (getRoot() !== bmRoot) return;
-      const name = form.elements.name.value.trim(),
-        url = safeURL(form.elements.url.value);
+      const name = form.elements.name.value.trim();
+      const url = safeURL(form.elements.url.value);
       if (!name || !url) {
         form.querySelector(".bm-error").textContent =
           "Enter a name and an HTTP or HTTPS URL.";

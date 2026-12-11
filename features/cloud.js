@@ -101,24 +101,24 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
   const configured =
     SUPABASE_URL.includes("YOUR_PROJECT_REF") === false &&
     SUPABASE_PUBLISHABLE_KEY !== "YOUR_SUPABASE_PUBLISHABLE_KEY";
-  let supabase = null,
-    activeUser = null,
-    saveTimer = null,
-    loadedUser = null,
-    syncReady = false;
+  let supabase = null;
+  let activeUser = null;
+  let saveTimer = null;
+  let loadedUser = null;
+  let syncReady = false;
+  let remoteRevision = null;
+  let refreshing = false;
+  let localEdits = 0;
 
-  let remoteRevision = null,
-    refreshing = false,
-    localEdits = 0,
-    sessionGeneration = 0;
+  let sessionGeneration = 0;
   let authUserId;
   let authEvents = 0;
-  let lastSync = null,
-    retryTimer = null,
-    pending = false,
-    uploading = false,
-    retryAction = null,
-    manuallyPaused = false;
+  let lastSync = null;
+  let retryTimer = null;
+  let pending = false;
+  let uploading = false;
+  let retryAction = null;
+  let manuallyPaused = false;
   function recheckChecklist() {
     syncReady = false;
     loadedUser = null;
@@ -330,9 +330,9 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
         saveTimer = setTimeout(flush, 650);
     }
   }
-  const card = document.getElementById("accountCard"),
-    menuBtn = document.getElementById("cloudMenuBtn"),
-    signOut = document.getElementById("cloudSignOut");
+  const card = document.getElementById("accountCard");
+  const menuBtn = document.getElementById("cloudMenuBtn");
+  const signOut = document.getElementById("cloudSignOut");
   function status(state, detail = "", onRetry = null, actionLabel = "Retry") {
     if ((state === "paused" || state === "storage") && onRetry) {
       manuallyPaused = true;

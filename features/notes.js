@@ -55,10 +55,10 @@ function createNotesEditor({
   }
   $("noteSearchClear").onclick = clearNoteSearch;
   function drawNoteCards() {
-    const host = $("noteCards"),
-      search = $("noteSearch").value,
-      term = search.trim(),
-      q = term.toLowerCase();
+    const host = $("noteCards");
+    const search = $("noteSearch").value;
+    const term = search.trim();
+    const q = term.toLowerCase();
     $("noteSearchClear").hidden = !search;
     host.replaceChildren();
     const items = [...noteItems()].sort(
@@ -202,8 +202,8 @@ function createNotesEditor({
     }
   };
   $("noteDelete").onclick = async () => {
-    const n = selectedNote(),
-      owner = getProfileData();
+    const n = selectedNote();
+    const owner = getProfileData();
     if (
       n &&
       (await askConfirm(
@@ -259,10 +259,10 @@ function createNotesEditor({
       toggleCheck(e.target);
     }
   });
-  const noteFormats = ["bold", "italic", "underline"],
-    noteModes = new Set();
-  let checkMode = false,
-    noteRange = null;
+  const noteFormats = ["bold", "italic", "underline"];
+  const noteModes = new Set();
+  let checkMode = false;
+  let noteRange = null;
   const checkMarkup =
     '<span data-note-check="0" contenteditable="false" role="checkbox" aria-checked="false" tabindex="0">☐</span> &nbsp;';
   function paintNoteModes() {
@@ -343,8 +343,8 @@ function createNotesEditor({
   });
   noteEditor.addEventListener("input", rememberNoteRange);
   document.addEventListener("selectionchange", rememberNoteRange);
-  const noteLinkDialog = $("noteLinkDialog"),
-    noteLinkURL = $("noteLinkURL");
+  const noteLinkDialog = $("noteLinkDialog");
+  const noteLinkURL = $("noteLinkURL");
   let noteLinkSelection = null;
   $("noteLinkCancel").onclick = () => noteLinkDialog.close();
   noteLinkURL.oninput = () => noteLinkURL.setCustomValidity("");

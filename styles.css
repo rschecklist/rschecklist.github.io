@@ -6034,6 +6034,7 @@ body.compact
 }
 .character-card-actions {
   justify-content: space-between;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
   margin-top: 10px;
   padding-top: 6px;
@@ -6050,6 +6051,15 @@ body.compact
 }
 #characterList .character-card-actions button:hover {
   background: var(--card);
+}
+.character-order-controls {
+  display: flex;
+  gap: 2px;
+}
+#characterList .character-order-controls button:disabled {
+  opacity: 0.4;
+  background: transparent;
+  cursor: default;
 }
 #characterList .character-card-actions .character-delete {
   color: var(--warn);

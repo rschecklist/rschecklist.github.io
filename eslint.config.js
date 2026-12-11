@@ -8,7 +8,9 @@ export default [
     rules: {
       camelcase: ["error", { properties: "never" }],
       "no-empty": ["error", { allowEmptyCatch: true }],
+      "no-return-assign": ["error", "always"],
       "no-shadow": "error",
+      "one-var": ["error", "never"],
     },
   },
   {

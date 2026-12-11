@@ -264,7 +264,8 @@ function initializeBackup({ applyTheme, renderProfiles, render, confirm }) {
     if ($("go").disabled) return;
     $("err").hidden = true;
     restoreUnarchived.hidden = true;
-    let backup, isRoot;
+    let backup;
+    let isRoot;
     try {
       backup = parseImport($("imp").value);
       isRoot = !!backup && Object.hasOwn(backup, "profiles");

@@ -22,7 +22,8 @@ function closeMenu() {
   });
 }
 
-let mobileNav, tabletNav;
+let mobileNav;
+let tabletNav;
 
 let trackerSearchQuery = "";
 let priorityFilter = "all";
@@ -39,10 +40,10 @@ function setPrioritySort(value) {
   render();
 }
 
-let navPref = null,
-  drawerOpen = false,
-  quickOpen = false,
-  personalView = "";
+let navPref = null;
+let drawerOpen = false;
+let quickOpen = false;
+let personalView = "";
 
 function navExpanded() {
   return mobileNav.matches
@@ -62,8 +63,8 @@ function syncNav() {
   $("tb").inert = mobileNav.matches && !open;
 }
 
-let tooltipControl = null,
-  tooltipTitle = "";
+let tooltipControl = null;
+let tooltipTitle = "";
 
 function hideSidebarTooltip() {
   if (tooltipControl && tooltipTitle && !tooltipControl.hasAttribute("title"))
@@ -80,8 +81,8 @@ function showSidebarTooltip(control) {
   tooltipControl = control;
   tooltipTitle = control.title;
   control.removeAttribute("title");
-  const tooltip = $("sidebarTooltip"),
-    rect = control.getBoundingClientRect();
+  const tooltip = $("sidebarTooltip");
+  const rect = control.getBoundingClientRect();
   tooltip.textContent = label;
   tooltip.style.left = `${rect.right + 8}px`;
   tooltip.hidden = false;
@@ -129,8 +130,8 @@ function syncWorkspaceViews() {
 }
 
 function syncSidebar() {
-  const keys = Object.keys(CYCLES),
-    showHidden = keys.every((k) => activeProfileData.showHidden[k]);
+  const keys = Object.keys(CYCLES);
+  const showHidden = keys.every((k) => activeProfileData.showHidden[k]);
   const showingAnyHidden = keys.some((k) => activeProfileData.showHidden[k]);
   $("sideHidden").checked = showHidden;
   $("sideHidden").indeterminate = showingAnyHidden && !showHidden;
@@ -212,34 +213,32 @@ function openPersonal(view) {
 }
 
 let notes;
-
 let quickLinks;
 
 function initializeNavigation() {
-  MENUS.forEach(
-    ([mi, bi]) =>
-      ($(bi).onclick = () => {
-        const m = $(mi),
-          open = m.hidden;
-        closeMenu();
-        if (!open || (bi === "charSwitch" && $(bi).hidden)) return;
-        m.hidden = false;
-        const r = $(bi).getBoundingClientRect();
-        m.style.top =
-          Math.max(
-            8,
-            Math.min(
-              r.bottom + 6,
-              innerHeight - Math.min(m.scrollHeight + 12, innerHeight - 16) - 8,
-            ),
-          ) + "px";
-        m.style.left =
-          Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
-        m.style.maxHeight =
-          Math.max(0, innerHeight - parseFloat(m.style.top) - 8) + "px";
-        $(bi).setAttribute("aria-expanded", "true");
-      }),
-  );
+  for (const [mi, bi] of MENUS) {
+    $(bi).onclick = () => {
+      const m = $(mi);
+      const open = m.hidden;
+      closeMenu();
+      if (!open || (bi === "charSwitch" && $(bi).hidden)) return;
+      m.hidden = false;
+      const r = $(bi).getBoundingClientRect();
+      m.style.top =
+        Math.max(
+          8,
+          Math.min(
+            r.bottom + 6,
+            innerHeight - Math.min(m.scrollHeight + 12, innerHeight - 16) - 8,
+          ),
+        ) + "px";
+      m.style.left =
+        Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+      m.style.maxHeight =
+        Math.max(0, innerHeight - parseFloat(m.style.top) - 8) + "px";
+      $(bi).setAttribute("aria-expanded", "true");
+    };
+  }
   window.addEventListener("resize", closeMenu);
   document.addEventListener("pointerdown", (e) => {
     if (
@@ -336,9 +335,9 @@ function initializeNavigation() {
     render();
   };
   $("sideHidden").onchange = (e) => {
-    Object.keys(CYCLES).forEach(
-      (k) => (activeProfileData.showHidden[k] = e.target.checked),
-    );
+    for (const cycle of Object.keys(CYCLES)) {
+      activeProfileData.showHidden[cycle] = e.target.checked;
+    }
     save({ preserveUndo: true });
     render();
   };

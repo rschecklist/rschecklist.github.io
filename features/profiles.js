@@ -25,6 +25,8 @@ const USERS = ICO(
 );
 const PLUS = ICO('<path d="M12 5v14M5 12h14"/>');
 const CHECK = ICO('<path d="m5 12 4 4L19 6"/>');
+const UP = ICO('<path d="m6 15 6-6 6 6"/>');
+const DOWN = ICO('<path d="m6 9 6 6 6-6"/>');
 
 let profileDialogState = null;
 let setupSaving = false;
@@ -45,8 +47,8 @@ function renderProfiles() {
     dialog.removeAttribute("data-first-setup");
     dialog.removeAttribute("closedby");
   }
-  const rp = $("runePixels"),
-    name = checklist.profiles[checklist.current].name;
+  const rp = $("runePixels");
+  const name = checklist.profiles[checklist.current].name;
   const unnamed = !name.trim() || name.trim().toLowerCase() === "main";
   const hideRunePixels = unnamed || /^Character \d+$/i.test(name.trim());
   rp.hidden = hideRunePixels;
@@ -89,17 +91,19 @@ function renderProfiles() {
   };
   actions.append(add, manage);
   sm.appendChild(actions);
-  renderCharacterList();
+  renderCharacterList(ids);
 }
 
-function renderCharacterList() {
+function renderCharacterList(ids) {
   const list = $("characterList");
-  const ids = Object.keys(checklist.profiles);
+  const savedOrder = Array.isArray(checklist.characterOrder)
+    ? checklist.characterOrder
+    : [];
+  const order = [...new Set([...savedOrder, ...ids])].filter((id) =>
+    ids.includes(id),
+  );
   list.replaceChildren();
-  for (const id of [
-    checklist.current,
-    ...ids.filter((otherId) => otherId !== checklist.current),
-  ]) {
+  for (const [index, id] of order.entries()) {
     const profile = checklist.profiles[id];
     const active = id === checklist.current;
     const row = document.createElement("div");
@@ -113,6 +117,44 @@ function renderCharacterList() {
       openProfileDialog("ren", id);
     const remove = row.querySelector(".character-delete");
     if (remove) remove.onclick = () => deleteProfile(id);
+    if (order.length > 1) {
+      const controls = document.createElement("div");
+      controls.className = "character-order-controls";
+      for (const [offset, label, icon] of [
+        [-1, "Move up", UP],
+        [1, "Move down", DOWN],
+      ]) {
+        const button = document.createElement("button");
+        const destination = index + offset;
+        button.type = "button";
+        button.className = "a";
+        button.title = label;
+        button.setAttribute("aria-label", `${label}: ${profile.name}`);
+        button.innerHTML = icon;
+        button.disabled = destination < 0 || destination >= order.length;
+        button.onclick = () => {
+          const nextOrder = [...order];
+          [nextOrder[index], nextOrder[destination]] = [
+            nextOrder[destination],
+            nextOrder[index],
+          ];
+          checklist.characterOrder = nextOrder;
+          save();
+          renderCharacterList(ids);
+          const movedControls = list.children[destination].querySelectorAll(
+            ".character-order-controls button",
+          );
+          const preferred = movedControls[offset < 0 ? 0 : 1];
+          (preferred.disabled
+            ? movedControls[offset < 0 ? 1 : 0]
+            : preferred
+          ).focus({ preventScroll: true });
+          list.children[destination].scrollIntoView({ block: "nearest" });
+        };
+        controls.appendChild(button);
+      }
+      row.querySelector(".character-card-actions").prepend(controls);
+    }
     list.appendChild(row);
   }
 }

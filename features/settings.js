@@ -33,9 +33,9 @@ function readable(hex, light) {
     });
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
   };
-  const bg = light ? lum([245, 244, 240]) : lum([18, 18, 18]),
-    ratio = (a) =>
-      (Math.max(lum(a), bg) + 0.05) / (Math.min(lum(a), bg) + 0.05);
+  const bg = light ? lum([245, 244, 240]) : lum([18, 18, 18]);
+  const ratio = (a) =>
+    (Math.max(lum(a), bg) + 0.05) / (Math.min(lum(a), bg) + 0.05);
   for (let i = 0; i < 30 && ratio(c) < 4.5; i++)
     c = c.map((x) => Math.round(light ? x * 0.9 : x + (255 - x) * 0.1));
   return "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -45,9 +45,9 @@ let mq;
 
 function applyTheme() {
   const t = checklist.theme || "dark";
-  const light = t === "light" || (t === "auto" && mq && mq.matches),
-    custom = /^#[0-9a-f]{6}$/i.test(checklist.accent || ""),
-    name = ACC[checklist.accent] ? checklist.accent : "gold";
+  const light = t === "light" || (t === "auto" && mq && mq.matches);
+  const custom = /^#[0-9a-f]{6}$/i.test(checklist.accent || "");
+  const name = ACC[checklist.accent] ? checklist.accent : "gold";
   document.documentElement.dataset.theme = light ? "light" : "dark";
   document.documentElement.style.setProperty(
     "--accent",

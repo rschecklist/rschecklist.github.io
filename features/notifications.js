@@ -6,8 +6,8 @@ import { CYCLES } from "../data/defaults.js";
 import { $, showNotice } from "../ui/dom.js";
 import { renderProfiles } from "./profiles.js";
 
-const RESET_REMINDER_MS = 2 * 60 * 60 * 1000,
-  resetReminders = new Map();
+const RESET_REMINDER_MS = 2 * 60 * 60 * 1000;
+const resetReminders = new Map();
 
 function notificationsEnabled() {
   return (
@@ -20,8 +20,8 @@ function notificationsEnabled() {
 function remindBeforeReset(now) {
   if (!notificationsEnabled() || vacationActive(now.getTime())) return;
   for (const [key, cycle] of Object.entries(CYCLES)) {
-    const deadline = cycle.next(cycle.last(now)),
-      remaining = deadline - now.getTime();
+    const deadline = cycle.next(cycle.last(now));
+    const remaining = deadline - now.getTime();
     if (remaining <= 0 || remaining > RESET_REMINDER_MS) continue;
     const reminderKey =
       KEY + ".reset-reminder." + checklist.current + "." + key;
@@ -54,8 +54,8 @@ function remindBeforeReset(now) {
   }
 }
 
-const availabilityReminders = new Map(),
-  availabilityPrefix = `${KEY}.availability.`;
+const availabilityReminders = new Map();
+const availabilityPrefix = `${KEY}.availability.`;
 let lastAvailabilityCleanup;
 
 function cleanAvailabilityReminders(day) {
