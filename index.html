@@ -46,6 +46,14 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="compact app-starting">
+    <section id="startupScreen" aria-labelledby="startupTitle">
+      <div class="startup-card">
+        <h1 id="startupTitle">RSChecklist</h1>
+        <p id="startupStatus" role="status">Loading your checklist…</p>
+        <noscript><p>Enable JavaScript, then reload RSChecklist.</p></noscript>
+        <button id="startupRetry" type="button" hidden>Retry</button>
+      </div>
+    </section>
     <header id="hdr">
       <button
         id="mnu"
@@ -1592,6 +1600,15 @@
             <span class="settings-switch" aria-hidden="true"></span>
           </label>
         </div>
+        <div class="settings-group">
+          <h3 class="settings-group-title">Offline access</h3>
+          <p id="offlineStatus" role="status" tabindex="-1">
+            Preparing offline access…
+          </p>
+          <button id="offlineRetry" type="button" hidden>
+            Retry offline setup
+          </button>
+        </div>
       </div>
       <div class="dialog-footer">
         <button id="tClose" type="button">Close settings</button>
@@ -1986,7 +2003,27 @@
       </form>
     </dialog>
 
-    <script type="module" src="app.js"></script>
+    <script>
+      const startupRetry = document.getElementById("startupRetry");
+      startupRetry.onclick = () => location.reload();
+      const startupFailed = () => {
+        if (!document.body.classList.contains("app-starting")) return;
+        document.getElementById("startupStatus").textContent =
+          "RSChecklist couldn’t start. Check your connection and try again.";
+        startupRetry.hidden = false;
+      };
+      const startupTimeout = setTimeout(startupFailed, 30000);
+      const finishStartup = (event) => {
+        if (event.target.id !== "startupModule") return;
+        clearTimeout(startupTimeout);
+        document.removeEventListener("load", finishStartup, true);
+        document.removeEventListener("error", finishStartup, true);
+        startupFailed();
+      };
+      document.addEventListener("load", finishStartup, true);
+      document.addEventListener("error", finishStartup, true);
+    </script>
+    <script id="startupModule" type="module" src="app.js"></script>
     <script type="module" src="features/cloud-entry.js"></script>
   </body>
 </html>

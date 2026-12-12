@@ -41,8 +41,16 @@ function initializeInstall() {
 }
 
 function initializeUpdates() {
-  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol))
+  const status = $("offlineStatus");
+  const retry = $("offlineRetry");
+  const setOfflineStatus = (message, failed = false) => {
+    if (status.textContent !== message) status.textContent = message;
+    retry.hidden = !failed;
+  };
+  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) {
+    setOfflineStatus("Offline access is unavailable in this browser.");
     return;
+  }
   const workers = navigator.serviceWorker;
   const button = $("appUpdate");
   const notice = $("appUpdateNotice");
@@ -50,9 +58,27 @@ function initializeUpdates() {
   const close = $("appUpdateClose");
   if (!button || !notice || !later || !close) return;
 
-  workers
-    .register("sw.js", { updateViaCache: "none" })
-    .then((registration) => {
+  let listeners;
+  const start = async () => {
+    listeners?.abort();
+    listeners = new AbortController();
+    const { signal } = listeners;
+    const failed = () => {
+      if (retry.hidden)
+        showNotice(
+          "Offline setup couldn’t finish. Retry in Settings.",
+          "error",
+        );
+      setOfflineStatus(
+        "Offline setup couldn’t finish. You can keep using RSChecklist online.",
+        true,
+      );
+    };
+    setOfflineStatus("Preparing offline access…");
+    try {
+      const registration = await workers.register("sw.js", {
+        updateViaCache: "none",
+      });
       let applying = false;
       let timeout;
       let checking = false;
@@ -74,12 +100,32 @@ function initializeUpdates() {
         $("actionToggle").focus();
       };
       later.onclick = close.onclick = dismiss;
-      const watchInstall = () => {
-        const installing = registration.installing;
-        if (installing && !watched.has(installing)) {
-          watched.add(installing);
-          installing.addEventListener("statechange", refreshButton);
+      const refreshOfflineStatus = () => {
+        if (registration.active?.state === "activated") {
+          setOfflineStatus("Ready for offline use");
+        } else if (
+          [
+            registration.active,
+            registration.installing,
+            registration.waiting,
+          ].some((worker) => worker && worker.state !== "redundant")
+        ) {
+          setOfflineStatus("Preparing offline access…");
+        } else {
+          failed();
         }
+      };
+      const watchInstall = () => {
+        for (const worker of [
+          registration.installing,
+          registration.waiting,
+          registration.active,
+        ]) {
+          if (!worker || watched.has(worker)) continue;
+          watched.add(worker);
+          worker.addEventListener("statechange", watchInstall, { signal });
+        }
+        refreshOfflineStatus();
         refreshButton();
       };
       const check = async () => {
@@ -91,7 +137,7 @@ function initializeUpdates() {
           // Keep the current offline release if the update check fails.
         } finally {
           checking = false;
-          watchInstall();
+          if (!signal.aborted) watchInstall();
         }
       };
       const finish = (message) => {
@@ -100,12 +146,17 @@ function initializeUpdates() {
         refreshButton();
         showNotice(message, "error");
       };
-      workers.addEventListener("controllerchange", () => {
-        if (!applying) return;
-        clearTimeout(timeout);
-        location.reload();
-      });
-      registration.addEventListener("updatefound", watchInstall);
+      workers.addEventListener(
+        "controllerchange",
+        () => {
+          watchInstall();
+          if (!applying) return;
+          clearTimeout(timeout);
+          location.reload();
+        },
+        { signal },
+      );
+      registration.addEventListener("updatefound", watchInstall, { signal });
       watchInstall();
       button.onclick = () => {
         if (applying) return;
@@ -146,21 +197,35 @@ function initializeUpdates() {
           finish("Could not apply the update. Please try again.");
         }
       };
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") check();
-      });
-      window.addEventListener("online", check);
-      setInterval(
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          if (document.visibilityState === "visible") check();
+        },
+        { signal },
+      );
+      window.addEventListener("online", check, { signal });
+      const interval = setInterval(
         () => {
           if (document.visibilityState === "visible") check();
         },
         5 * 60 * 1000,
       );
-      check();
-    })
-    .catch(() => {
-      // Installation is optional; the online application remains usable.
-    });
+      signal.addEventListener("abort", () => clearInterval(interval), {
+        once: true,
+      });
+      if (registration.active) check();
+    } catch {
+      if (workers.controller?.state === "activated")
+        setOfflineStatus("Ready for offline use");
+      else failed();
+    }
+  };
+  retry.onclick = () => {
+    status.focus();
+    start();
+  };
+  start();
 }
 
 export { initializeInstall };

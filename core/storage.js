@@ -162,16 +162,19 @@ function showLocalStatus() {
   if (conflict) window.addEventListener("beforeunload", warnBeforeLeaving);
   const status = $("localSaveError");
   if (!status) return;
-  const text =
-    (conflict
+  const text = [
+    conflict
       ? "Another tab saved a different checklist. Export a backup from Backup & Restore to keep this tab’s edits, then load the saved copy."
-      : recovery?.message) ||
-    (!navigator.locks
-      ? "This browser cannot safely save across tabs. Export a backup and use a browser that supports Web Locks."
-      : "") ||
-    (writeFailed
+      : recovery?.message,
+    !navigator.locks
+      ? "Saving and character setup are unavailable because Web Locks is unavailable here. Open RSChecklist over HTTPS in an up-to-date browser with Web Locks support. If you have checklist data here, export it from Backup & Restore and import it in the supported browser."
+      : "",
+    navigator.locks && writeFailed && !conflict && !recovery
       ? "Your changes could not be saved. Open Backup & Restore and export a backup before closing this tab."
-      : "");
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   $("resolveLocalConflict").hidden = !conflict;
   status.hidden = !text;
   if (status.textContent !== text) status.textContent = text;
