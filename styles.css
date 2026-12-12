@@ -4,7 +4,7 @@
   --surface: #202024;
   --sidebar: #141416;
   --text: #f5f5f7;
-  --muted: #92929d;
+  --muted: #a0a0ab;
   --accent: #e9b65c;
   --brand-gold: #e9b65c;
   --checkbox-border: #666670;
@@ -108,7 +108,17 @@ button :is(b, strong) {
   font-weight: inherit;
 }
 
-button:hover {
+button,
+summary,
+#tb.sidebar .side-link,
+#pStart label {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+button:hover:enabled {
   border-color: var(--accent);
 }
 
@@ -149,7 +159,8 @@ h2 {
 }
 
 .timer {
-  font-weight: 600;
+  color: var(--text);
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -395,13 +406,9 @@ body.compact .n .note {
   flex-basis: 100%;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
+:is(button, input, select, textarea, a, summary):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 header {
@@ -996,22 +1003,22 @@ button:not(.a):not(.swb):not(.subtoggle):not(.subitem):not(.sw):not(
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.15s;
   min-height: 30px;
 }
 
 button:not(.a):not(.swb):not(.subtoggle):not(.subitem):not(
     .workspace-menu > div > button
-  ):not(.activity-row-menu > div > button):hover {
+  ):not(.activity-row-menu > div > button):hover:enabled {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, var(--surface));
 }
 
-button:not(.a):not(.swb):active {
-  transform: translateY(1px);
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:active,
+  summary:active,
+  #tb.sidebar .side-link:active {
+    translate: 0 1px;
+  }
 }
 
 button:disabled {
@@ -1771,13 +1778,14 @@ body:not(.nav-expanded) #tb.sidebar button {
   overflow: hidden;
 }
 
-#tb.sidebar .side-link:hover {
+#tb.sidebar .side-link:hover,
+#tb.sidebar button:hover:enabled {
   background: var(--surface);
   border-color: var(--line);
   color: var(--accent);
 }
 
-#tb.sidebar .side-link:focus-visible {
+#tb.sidebar :is(.side-link, button):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -2182,6 +2190,16 @@ body:not(.nav-expanded) .sidebar-credit {
   min-width: 0;
 }
 
+#pStart .preset-copy strong {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+#pStart label:hover {
+  border-color: var(--accent);
+}
+
 #pStart .preset-copy small {
   color: var(--muted);
   font-size: 12px;
@@ -2195,12 +2213,6 @@ body:not(.nav-expanded) .sidebar-credit {
 #pSave {
   background: var(--accent);
   color: var(--bg);
-}
-
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2644,15 +2656,7 @@ body.edit #bulk {
   gap: 8px;
 }
 
-#app .head {
-  min-height: 42px;
-}
-
 #app .h2c {
-  min-width: 0;
-}
-
-#app .h2c > span:nth-child(2) {
   min-width: 0;
 }
 
@@ -2836,6 +2840,10 @@ body.compact #app .n .note {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
+#tb.sidebar button.on:hover:enabled {
+  background: color-mix(in srgb, var(--accent) 15%, var(--sidebar));
+}
+
 #sidebarTooltip {
   position: fixed;
   z-index: 31;
@@ -2889,6 +2897,10 @@ body.compact #app .n .note {
     min-height: var(--row-control);
     align-content: center;
     align-items: center;
+  }
+  body.compact:not(.edit) #app section[data-k] li[data-task-id] > .n {
+    padding-top: calc((var(--row-control) - var(--row-line)) / 2);
+    align-content: start;
   }
   body.compact:not(.edit) #app li[data-task-id] .task-name-toggle {
     display: inline;
@@ -2985,7 +2997,7 @@ body.edit #app .entry-action-label {
   --hdr: #ffffff;
   --line: #e3e3e7;
   --text: #18181b;
-  --muted: #62626d;
+  --muted: #595965;
   --accent: #805719;
   --brand-gold: #805719;
   --checkbox-border: #85858f;
@@ -3029,8 +3041,14 @@ dialog {
   display: flex;
   align-items: center;
   gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.25;
   min-width: 0;
+}
+
+#app .h2c:hover .section-icon {
+  color: var(--accent);
 }
 
 #app .h2c .section-chevron {
@@ -3061,9 +3079,10 @@ dialog {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.25;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 #app section.full .section-total strong {
@@ -3133,7 +3152,8 @@ dialog {
   justify-content: space-between;
   gap: 6px;
   margin: 6px 0 9px;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.375;
 }
 
 #app .bar {
@@ -3185,17 +3205,17 @@ dialog {
   text-align: left;
   padding: 7px 9px;
   font-size: 12px;
-  border: 0 !important;
-  background: transparent !important;
+  border: 0;
+  background: transparent;
   color: var(--text);
 }
 
-#app .section-actions button:hover {
-  background: var(--surface) !important;
+#app .section-actions button:hover:enabled {
+  background: var(--surface);
 }
 
-#app .section-actions button:disabled {
-  opacity: 0.4;
+#app .section-actions button.on {
+  color: var(--accent);
 }
 
 #app .section-actions .ed {
@@ -3225,7 +3245,7 @@ body.edit #app button[data-new]:hover:not(:disabled) {
 }
 
 #app li.done :is(.activity-name-line > b, .subname) {
-  color: color-mix(in srgb, var(--muted) 80%, var(--text));
+  color: var(--muted);
   font-weight: 500;
 }
 
@@ -5126,7 +5146,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: clamp(3px, 1vw, 7px);
   min-width: 0;
   min-height: 38px;
   padding: 2px;
@@ -5151,7 +5171,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 
 #app .tracker-streak-item strong {
   min-width: 0;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -5169,8 +5189,11 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 }
 
 #app .tracker-streak-item small {
+  min-width: 0;
   font-size: 12px;
+  font-weight: 600;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 700px), (pointer: coarse) {
@@ -5513,11 +5536,6 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
 }
-.workspace-menu summary:focus-visible,
-.activity-row-menu summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .workspace-menu > div,
 .activity-row-menu > div {
   position: absolute;
@@ -5670,15 +5688,15 @@ body.edit .activity-row-menu {
 #app .activity-priority {
   display: inline-block;
   margin-inline-start: 8px;
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
 #app .priority-high {
-  color: #e9b65c;
+  color: var(--brand-gold);
 }
 #app .priority-medium {
   color: #8ba9dc;
@@ -5686,10 +5704,8 @@ body.edit .activity-row-menu {
 #app .priority-low {
   color: var(--muted);
 }
-:root[data-theme="light"] #app .priority-high {
-  color: #95681d;
-}
-:root[data-theme="light"] #app .priority-medium {
+:root[data-theme="light"] #app .priority-medium,
+:root[data-theme="light"] #vmenu [data-priority-filter="medium"] {
   color: #365d96;
 }
 #vmenu {
@@ -5732,6 +5748,12 @@ body.edit .activity-row-menu {
   background: var(--surface);
   border-color: transparent;
 }
+#vmenu [data-priority-filter="high"] {
+  color: var(--brand-gold);
+}
+#vmenu [data-priority-filter="medium"] {
+  color: #8ba9dc;
+}
 #vmenu [data-priority-filter][aria-pressed="true"] {
   background: var(--surface);
   border-color: var(--accent);
@@ -5741,18 +5763,6 @@ body.edit .activity-row-menu {
 #vmenu [data-priority-filter]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-}
-#vmenu [data-priority-filter="high"] {
-  color: #e9b65c;
-}
-#vmenu [data-priority-filter="medium"] {
-  color: #8ba9dc;
-}
-:root[data-theme="light"] #vmenu [data-priority-filter="high"] {
-  color: #95681d;
-}
-:root[data-theme="light"] #vmenu [data-priority-filter="medium"] {
-  color: #365d96;
 }
 #vmenu #clearViewFilters {
   display: flex;
@@ -5953,20 +5963,21 @@ body.edit .activity-row-menu {
   }
 }
 
-#app .n > .activity-skip-status {
-  flex-basis: 100%;
-  margin-top: 4px;
+#app .n > :is(.activity-availability, .activity-skip-status) {
+  display: block;
+  min-width: 0;
+  margin-top: 2px;
+  margin-inline-end: auto;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 @media (forced-colors: none) {
   #app li.activity-skipped > .dc:indeterminate {
     border-color: var(--checkbox-border);
     background-color: color-mix(in srgb, var(--muted) 10%, transparent);
-    background-image: linear-gradient(var(--muted), var(--muted));
-    background-size: 8px 2px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' stroke='%2385858f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
     opacity: 1;
   }
 }
@@ -5975,43 +5986,14 @@ body.edit .activity-row-menu {
   color: color-mix(in srgb, var(--text) 55%, var(--muted));
 }
 
-#app .n > .activity-availability {
-  display: block;
-  min-width: 0;
-  margin-top: 4px;
-  margin-inline-end: auto;
-  padding: 1px 6px;
-  border-radius: 4px;
+#app li:not(.activity-unavailable) .activity-availability {
   color: var(--ok);
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  font-size: 12px;
   font-weight: 600;
-  line-height: 1.35;
-}
-
-body.compact
-  #app
-  li:has(:is(.activity-availability, .activity-skip-status))
-  > .n {
-  align-self: center;
-  padding-top: 0;
-}
-
-body.compact
-  #app
-  li:has(:is(.activity-availability, .activity-skip-status))
-  > :is(.dc, .sc, .a, .activity-row-menu) {
-  align-self: center;
-  margin-block: 0;
 }
 
 #app li.activity-expired :is(.activity-name-line > b, .subname) {
   color: var(--muted);
   text-decoration: line-through;
-}
-
-#app li.activity-unavailable .activity-availability {
-  color: var(--muted);
 }
 
 #switchMenu .sw {
@@ -6254,7 +6236,7 @@ body.compact #app button.info:hover {
   color: var(--accent);
 }
 
-#dlgE .availability-days button:hover {
+#dlgE .availability-days button[aria-pressed="false"]:hover:enabled {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 9%, var(--bg));
 }
