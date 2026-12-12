@@ -203,12 +203,16 @@ const sidePaths = {
   cloudRetry: '<path d="M20 7v5h-5m5 0a8 8 0 1 0-2 5"/>',
 };
 
-function openPersonal(view) {
-  if (document.body.classList.contains("edit")) $("edit").click();
+function showWorkspace(view, showQuickLinks = false) {
   trackerSearchQuery = "";
-  quickOpen = false;
+  quickOpen = showQuickLinks;
   personalView = view;
-  render();
+  if (document.body.classList.contains("edit")) $("edit").onclick();
+  else render();
+}
+
+function openPersonal(view) {
+  showWorkspace(view);
   closeDrawer();
 }
 
@@ -239,7 +243,6 @@ function initializeNavigation() {
       $(bi).setAttribute("aria-expanded", "true");
     };
   }
-  window.addEventListener("resize", closeMenu);
   document.addEventListener("pointerdown", (e) => {
     if (
       MENUS.some(([m, b]) => $(m).contains(e.target) || $(b).contains(e.target))
@@ -301,7 +304,7 @@ function initializeNavigation() {
     syncNav();
   });
   tabletNav.addEventListener("change", syncNav);
-  addEventListener("resize", () => {
+  window.addEventListener("resize", () => {
     hideSidebarTooltip();
     closeMenu();
   });
@@ -320,20 +323,8 @@ function initializeNavigation() {
     }
   });
   $("todoNav").onclick = () => openPersonal("todo");
-  document.querySelector("[data-view=all]").onclick = () => {
-    if (document.body.classList.contains("edit")) $("edit").click();
-    quickOpen = false;
-    personalView = "";
-    trackerSearchQuery = "";
-    render();
-  };
-  $("quickNav").onclick = () => {
-    if (document.body.classList.contains("edit")) $("edit").click();
-    trackerSearchQuery = "";
-    personalView = "";
-    quickOpen = true;
-    render();
-  };
+  document.querySelector("[data-view=all]").onclick = () => showWorkspace("");
+  $("quickNav").onclick = () => showWorkspace("", true);
   $("sideHidden").onchange = (e) => {
     for (const cycle of Object.keys(CYCLES)) {
       activeProfileData.showHidden[cycle] = e.target.checked;

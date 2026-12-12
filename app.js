@@ -49,7 +49,7 @@ import {
   $,
   askConfirm,
   initializeDialogDismissal,
-  initializeNotice,
+  showNotice,
 } from "./ui/dom.js";
 
 function initialize() {
@@ -74,7 +74,6 @@ function initialize() {
   initializeNotifications();
   initializeInstall();
   initializeCloudBridge({ applyTheme, renderProfiles, render });
-  initializeNotice();
   initializeTrackerNavigation();
   initializeSidebarIcons();
   initializeVacationNavigation();
@@ -110,7 +109,7 @@ function initialize() {
     button.disabled = false;
     button.title = message;
     button.setAttribute("aria-label", "Cloud sync unavailable");
-    button.onclick = () => window.rsNotice(message, "error");
+    button.onclick = () => showNotice(message, "error");
     $("cloudAuthLabel").textContent = "Cloud sync unavailable";
     $("cloudStatus").textContent = message;
     $("cloudStatus").dataset.state = $("accountCard").dataset.state = "error";

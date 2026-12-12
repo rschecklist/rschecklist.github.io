@@ -233,6 +233,11 @@ function cleanData(profile) {
     profile.tasks[cycle] = tasks.map((task) => {
       if (!isRecord(task) || typeof task.name !== "string" || !task.name.trim())
         throw new Error("Invalid saved task");
+      if (
+        !isValidTimestamp(task.skippedAt) ||
+        task.skippedAt !== profile.cycle[cycle]
+      )
+        delete task.skippedAt;
       if (typeof task.builtinId !== "string" || !task.builtinId.trim())
         delete task.builtinId;
       const days = normalizeAvailableDays(task.availableDays);

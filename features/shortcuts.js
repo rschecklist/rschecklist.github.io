@@ -1,6 +1,6 @@
 import { checklist, activeProfileData } from "../core/state.js";
 import { save } from "../core/storage.js";
-import { subs } from "../core/tasks.js";
+import { isTaskSkipped, subs } from "../core/tasks.js";
 import { CYCLES } from "../data/defaults.js";
 import { initializeCommandPalette } from "./command-palette.js";
 import {
@@ -80,6 +80,10 @@ function getPaletteCommands() {
         ? [...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]
         : row.querySelector(".dc");
       if (target && !target.disabled) target.focus({ preventScroll: true });
+      else if (isTaskSkipped(t, activeProfileData.cycle[k]))
+        row.querySelector(".activity-row-menu summary")?.focus({
+          preventScroll: true,
+        });
       row.classList.add("pal-highlight");
       setTimeout(() => row.classList.remove("pal-highlight"), 1800);
     }
@@ -163,10 +167,12 @@ function getPaletteCommands() {
         "add",
       );
     for (const t of activeProfileData.tasks[k]) {
-      const group =
-        CYCLES[k].title +
-        (activeProfileData.done[k][t.id] ? " · Completed" : "") +
-        (t.hidden ? " · Hidden" : "");
+      const status = isTaskSkipped(t, activeProfileData.cycle[k])
+        ? " · Skipped this reset"
+        : activeProfileData.done[k][t.id]
+          ? " · Completed"
+          : "";
+      const group = CYCLES[k].title + status + (t.hidden ? " · Hidden" : "");
       add(
         "task:" + k + ":" + t.id,
         t.name,

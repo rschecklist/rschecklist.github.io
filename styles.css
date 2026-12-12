@@ -2090,11 +2090,6 @@ body:not(.nav-expanded) .sidebar-credit {
   white-space: nowrap;
 }
 
-#app .sub {
-  margin: 7px 0;
-  font-size: 11px;
-}
-
 .empty-state {
   color: var(--muted);
   font-size: 12px;
@@ -2262,7 +2257,6 @@ body.nav-expanded #tb.sidebar #charSwitch #pname {
   display: block;
   flex: 1 1 auto;
   min-width: 0;
-  text-align: left;
   color: var(--text);
 }
 
@@ -3781,8 +3775,6 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
     display: none !important;
   }
   body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon {
-    width: 22px;
-    height: 22px;
     overflow: visible;
   }
   body:not(.nav-expanded) #tb.sidebar #charSwitch .char-rail-icon svg {
@@ -4101,16 +4093,6 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
 #linkDialog form {
   display: grid;
   gap: 12px;
-}
-
-#linkDialog label {
-  display: grid;
-  gap: 5px;
-}
-
-#linkDialog input {
-  width: 100%;
-  min-width: 0;
 }
 
 #quickActions {
@@ -5971,6 +5953,28 @@ body.edit .activity-row-menu {
   }
 }
 
+#app .n > .activity-skip-status {
+  flex-basis: 100%;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+@media (forced-colors: none) {
+  #app li.activity-skipped > .dc:indeterminate {
+    border-color: var(--checkbox-border);
+    background-color: color-mix(in srgb, var(--muted) 10%, transparent);
+    background-image: linear-gradient(var(--muted), var(--muted));
+    background-size: 8px 2px;
+    opacity: 1;
+  }
+}
+
+#app li.activity-skipped :is(.activity-name-line > b, .subname) {
+  color: color-mix(in srgb, var(--text) 55%, var(--muted));
+}
+
 #app .n > .activity-availability {
   display: block;
   min-width: 0;
@@ -5985,14 +5989,17 @@ body.edit .activity-row-menu {
   line-height: 1.35;
 }
 
-body.compact #app li:has(.activity-availability) > .n {
+body.compact
+  #app
+  li:has(:is(.activity-availability, .activity-skip-status))
+  > .n {
   align-self: center;
   padding-top: 0;
 }
 
 body.compact
   #app
-  li:has(.activity-availability)
+  li:has(:is(.activity-availability, .activity-skip-status))
   > :is(.dc, .sc, .a, .activity-row-menu) {
   align-self: center;
   margin-block: 0;

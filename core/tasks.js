@@ -11,6 +11,10 @@ export function isTaskEditable(task) {
   return builtinDefinitions.get(task.builtinId)?.editable !== false;
 }
 
+export function isTaskSkipped(task, reset) {
+  return reset > 0 && task.skippedAt === reset;
+}
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const WEEKDAY_NAMES = [

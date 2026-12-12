@@ -22,7 +22,7 @@ import {
   checkChecklistVersion,
 } from "../core/migrations.js";
 import { createDefaultProfile } from "../core/state.js";
-import { askConfirm } from "../ui/dom.js";
+import { askConfirm, showNotice } from "../ui/dom.js";
 import { prepareCloudChecklist } from "./cloud-state.js";
 import {
   InvalidCatalogueData,
@@ -371,7 +371,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
   }
   retryButton.onclick = () => {
     if (manuallyPaused && !navigator.onLine) {
-      window.rsNotice("Reconnect to the internet before retrying cloud sync.");
+      showNotice("Reconnect to the internet before retrying cloud sync.");
       return;
     }
     manuallyPaused = false;
@@ -538,7 +538,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
             () => handleSession({ user }, "unarchived"),
             "Restore without local archive",
           );
-          window.rsNotice(detail, "error");
+          showNotice(detail, "error");
         }
         return;
       }
@@ -792,9 +792,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
   }
 
   if (!configured) {
-    btn.addEventListener("click", () =>
-      window.rsNotice("Database not synced."),
-    );
+    btn.addEventListener("click", () => showNotice("Database not synced."));
     status("local", "Cloud sync is not configured");
   } else {
     supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -829,7 +827,7 @@ export function initializeCloudSync(createClient, confirm = askConfirm) {
           activeUser ? "error" : "local",
           activeUser ? "Could not sign out" : "Could not sign in",
         );
-        window.rsNotice("Discord account action failed: " + e.message, "error");
+        showNotice("Discord account action failed: " + e.message, "error");
       } finally {
         btn.disabled = false;
         signOut.disabled = false;

@@ -7,6 +7,7 @@ function checkResets(now = new Date(), profile = activeProfileData) {
     const lastReset = schedule.last(now);
     if ((profile.cycle[cycle] || 0) < lastReset) {
       profile.done[cycle] = {};
+      for (const task of profile.tasks[cycle]) delete task.skippedAt;
       profile.cycle[cycle] = lastReset;
       resetSections.push(schedule.title);
     }

@@ -1,10 +1,10 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "253429df3e36eff378a1efdde3e4418200ca1ce1a69628cb4286390791547cdf";
+  "8f92724e2e3ddf5213d50c35412c2c86c9f57c55c9602fd6998e27134e0133a1";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
-    "sha256": "fd99fb96c87a001b5127b20abe04dc121eec3ec05418486b5a87eb678dead7b9",
+    "sha256": "712389f6ef8701d701a3d582e9965b3d3b04d3619222d1a641df5488dece94d7",
     "text": true
   },
   "assets/icons/apple-touch-icon.png": {
@@ -32,7 +32,7 @@ const ASSETS = {
     "text": true
   },
   "core/resets.js": {
-    "sha256": "524d720bc8daedc8f589bddbcb3e40d85d6d158e6cd5b6f5120c7869ec29728e",
+    "sha256": "bd580b70474b80efcc51963f8ee9c21bf7ea112e384309ce36713d2f38a8ec46",
     "text": true
   },
   "core/state.js": {
@@ -44,11 +44,11 @@ const ASSETS = {
     "text": true
   },
   "core/streaks.js": {
-    "sha256": "acad03c8ce4105b30804ac97fa90dfc0ab8890f8d8ae4f9b03fdf4d78dffeaff",
+    "sha256": "e84c3f424e0b477da3918b5f6a8bbd799fe2b9ebbc82268eba40f9a1fc1b76df",
     "text": true
   },
   "core/tasks.js": {
-    "sha256": "509dcc53444a506f8324bcb44258e64ec4fe16886a4222ca824e61024fe5b774",
+    "sha256": "4e695098eb4c6c222833c7ac7ed3a72644b3da919f3ce4cab5ecdc67dc6ef5bd",
     "text": true
   },
   "core/urls.js": {
@@ -56,7 +56,7 @@ const ASSETS = {
     "text": true
   },
   "core/validation.js": {
-    "sha256": "cb597526c7c349f0e0af676492ca294ced128b92d50d748090ab9936d2e560da",
+    "sha256": "80a40e0f58d939e65d72d0200cedd0ba794971696d32b3bbd8f3dc8996203828",
     "text": true
   },
   "data/config.js": {
@@ -88,7 +88,7 @@ const ASSETS = {
     "text": true
   },
   "features/cloud.js": {
-    "sha256": "59355f42f39b7ccf552104f5f846fc2be8f1140874f0d3e63a3b92a0ec8b57f6",
+    "sha256": "881022b410ccd87d37679176db286b310bb7271454027945c0c46e6830291205",
     "text": true
   },
   "features/command-palette.js": {
@@ -100,7 +100,7 @@ const ASSETS = {
     "text": true
   },
   "features/navigation.js": {
-    "sha256": "9efb3efbf6e1102ebf0a57159d48a7d112062019cbe8f8822d06854eb0ef301d",
+    "sha256": "468465e700c07ee1db56d8447810e019e0ba9c6c1cf62bf9e3609bdf09fdc84f",
     "text": true
   },
   "features/note-content.js": {
@@ -112,7 +112,7 @@ const ASSETS = {
     "text": true
   },
   "features/notifications.js": {
-    "sha256": "0a6f6298c23d5bfa59f527c245a0cb2b9b8730a9d6bb402c632479100f090789",
+    "sha256": "4e0453d65e9af61b9fa3839fb870777f2f4455c7e90a96569c9bcaa0a97c5302",
     "text": true
   },
   "features/profiles.js": {
@@ -128,11 +128,11 @@ const ASSETS = {
     "text": true
   },
   "features/shortcuts.js": {
-    "sha256": "646a2ced9f8f6ea53f549dbfe4b989a4e935ee446c1aa5fbb471778d47ead9b1",
+    "sha256": "2c359bc4bf3fe31ba187a89b105b83e21e395779911eef8bdca4a9ecff557df5",
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "12530e4097842e42be72765ce5bb25afd3cf8a3275e59ebc525e54b2584eae93",
+    "sha256": "fc64d3ccde2383af839a6dfb7cefd26588399ab2779912d9d07a7f4d84141967",
     "text": true
   },
   "features/vacation.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "a62fa435b14222398f91af3f3acad876abca947df014207a3f8531e88ae5e367",
+    "sha256": "bd7c7920241b6a4abb13c1ff02f34e87a3d3b4843bf91fdda38ff4d1d056e540",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "e1f192bc65a655eaca2e54a396e8eca96e21417c88280d90978f70c86d342074",
+    "sha256": "7043deaf5c11a20bf409cd95e897b56fb210906515e36b32488d2b14dd9e2833",
     "text": true
   },
   "ui/dates.js": {
@@ -156,11 +156,11 @@ const ASSETS = {
     "text": true
   },
   "ui/dom.js": {
-    "sha256": "1841aeed07c785ba494797925f1d53fd2b53ccdbb7e938670fb029aa95b116cc",
+    "sha256": "3240c7fb9fe11dd6c9491378cb96bd06e4b2a164bf2ff3912ef76f29abfa82ff",
     "text": true
   },
   "ui/tracker-markup.js": {
-    "sha256": "945adaf2c2dec9dd483ec221d8bac523dd7205b8e5168c87dc47da5ff0959f92",
+    "sha256": "563fbd847617d8bf038f5c626e12f49144983a1802ce90acb463d19fac356363",
     "text": true
   },
   "ui/tracker-undo.js": {

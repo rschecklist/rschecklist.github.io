@@ -1,4 +1,5 @@
-import { taskAvailability } from "../core/tasks.js";
+import { isTaskSkipped, taskAvailability } from "../core/tasks.js";
+import { requiredTasks } from "../core/streaks.js";
 import { vacationActive } from "../core/resets.js";
 import { checklist, activeProfileData } from "../core/state.js";
 import { KEY, save } from "../core/storage.js";
@@ -27,9 +28,8 @@ function remindBeforeReset(now) {
       KEY + ".reset-reminder." + checklist.current + "." + key;
     if (resetReminders.get(reminderKey) === deadline) continue;
     if (
-      !activeProfileData.tasks[key].some(
+      !requiredTasks(key).some(
         (task) =>
-          !task.hidden &&
           !activeProfileData.done[key][task.id] &&
           !taskAvailability(task, now, key)?.afterReset,
       )
@@ -83,7 +83,12 @@ function remindAvailability(now) {
   if (vacationActive(now.getTime())) return;
   for (const [cycle, tasks] of Object.entries(activeProfileData.tasks)) {
     for (const task of tasks) {
-      if (task.hidden || activeProfileData.done[cycle][task.id]) continue;
+      if (
+        task.hidden ||
+        activeProfileData.done[cycle][task.id] ||
+        isTaskSkipped(task, activeProfileData.cycle[cycle])
+      )
+        continue;
       if (!taskAvailability(task, now, cycle)?.available) continue;
       const key = `${availabilityPrefix}${checklist.current}.${task.builtinId || `custom.${task.id}`}`;
       if (availabilityReminders.get(key) === day) continue;

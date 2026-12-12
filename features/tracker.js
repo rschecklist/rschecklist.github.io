@@ -26,11 +26,7 @@ import {
   activeProfileData,
 } from "../core/state.js";
 import { automaticSaveBlocked, save, saveTracker } from "../core/storage.js";
-import {
-  curStreak,
-  reconcileStreaks,
-  visibleStreakTasks,
-} from "../core/streaks.js";
+import { curStreak, reconcileStreaks, requiredTasks } from "../core/streaks.js";
 import {
   PRIORITIES,
   normalizePriority,
@@ -43,6 +39,7 @@ import {
   fixUrl,
   isComplete,
   isTaskEditable,
+  isTaskSkipped,
   taskAvailability,
   setTaskCompletion,
   subCount,
@@ -87,7 +84,9 @@ function activeTrackerView() {
 const priorityLabel = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
 const rankOf = (k, t) =>
-  checklist.doneLast !== false && isComplete(activeProfileData.done[k], t.id)
+  checklist.doneLast !== false &&
+  (isComplete(activeProfileData.done[k], t.id) ||
+    isTaskSkipped(t, activeProfileData.cycle[k]))
     ? 1
     : 0;
 
@@ -465,12 +464,14 @@ function renderOneTime(query, editMode) {
 function createRecurringTaskRow(
   task,
   checkboxId,
-  { cycleKey, sectionTasks, done, visibleTasks, editMode, locked, query, now },
+  { cycleKey, sectionTasks, done, required, editMode, locked, query, now },
 ) {
   const isDone = isComplete(done, task.id);
+  const reset = activeProfileData.cycle[cycleKey];
+  const skipped = isTaskSkipped(task, reset);
   const row = document.createElement("li");
   row.className = [
-    isDone ? "done" : "",
+    skipped ? "activity-skipped" : isDone ? "done" : "",
     task.hidden ? "hid" : "",
     selectedTasks.has(task.id) ? "sel" : "",
   ]
@@ -482,7 +483,8 @@ function createRecurringTaskRow(
     completionCycle !== cycleKey
   )
     row.classList.add("just");
-  const hasSubtasks = subs(task).length > 0;
+  const subtasks = subs(task);
+  const hasSubtasks = subtasks.length > 0;
   row.innerHTML = recurringTaskMarkup(task, {
     checkboxId,
     isDone,
@@ -490,12 +492,16 @@ function createRecurringTaskRow(
     hasSubtasks,
     editMode,
     locked,
+    skipped,
   });
   const nameContainer = row.querySelector(".n");
   const availability = taskAvailability(task, now, cycleKey);
   if (availability) {
     row.classList.toggle("activity-unavailable", !availability.available);
-    row.classList.toggle("activity-expired", availability.expired && !isDone);
+    row.classList.toggle(
+      "activity-expired",
+      availability.expired && !isDone && !skipped,
+    );
     const status = document.createElement("span");
     status.className = "activity-availability";
     status.textContent = availability.available
@@ -524,24 +530,23 @@ function createRecurringTaskRow(
   };
   const setTaskDone = (checked) => {
     const wasFull =
-      visibleTasks.length > 0 &&
-      visibleTasks.every((x) => isComplete(done, x.id));
+      required.length > 0 && required.every((x) => isComplete(done, x.id));
     if (checked && checklist.hideDone) recordProfileUndo("Task completed");
     setParent(task, done, checked);
     saveTracker();
     lastCompletedTask = checked ? { cycle: cycleKey, taskId: task.id } : null;
     if (
       !wasFull &&
-      visibleTasks.length &&
-      visibleTasks.every((x) => isComplete(done, x.id))
+      required.length &&
+      required.every((x) => isComplete(done, x.id))
     )
       completionCycle = cycleKey;
     render();
   };
   const completionCheckbox = row.querySelector(".dc");
-  completionCheckbox.checked = isDone;
+  completionCheckbox.indeterminate = skipped;
   completionCheckbox.onchange = (e) => setTaskDone(e.target.checked);
-  if (editMode && isDone) {
+  if (editMode && isDone && !skipped) {
     row
       .querySelector(".n")
       .insertAdjacentHTML(
@@ -549,7 +554,7 @@ function createRecurringTaskRow(
         `<span class="entry-complete-tag" role="img" aria-label="Complete" title="Complete">${ICO('<path d="m5 12 4 4L19 6"/>')}</span>`,
       );
   }
-  if (!locked)
+  if (!locked && !skipped)
     bindSwipe(row, () => {
       if (isComplete(done, task.id)) return false;
       setTaskDone(true);
@@ -613,6 +618,24 @@ function createRecurringTaskRow(
       row.querySelector(selector).click();
     };
   if (!editable) menu.querySelector("[data-edit]").textContent = "Set priority";
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.textContent = skipped ? "Undo skip" : "Skip this reset";
+  skip.onclick = () => {
+    const actionTime = new Date();
+    if (vacationActive(actionTime.getTime())) return;
+    menu.open = false;
+    menu.querySelector("summary").focus({ preventScroll: true });
+    if (reset !== CYCLES[cycleKey].last(actionTime)) {
+      tick(actionTime);
+      return;
+    }
+    if (skipped) delete task.skippedAt;
+    else task.skippedAt = reset;
+    saveTracker(actionTime);
+    render(actionTime);
+  };
+  menu.querySelector("[data-edit]").after(skip);
   row.append(menu);
   row.dataset.taskId = task.id;
   row.draggable = !locked && !prioritySort && priorityFilter === "all";
@@ -663,7 +686,7 @@ function createRecurringTaskRow(
     toggle.type = "button";
     toggle.className = "subtoggle";
     toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.innerHTML = `<span class="subname">${esc(task.name)}</span> <span class="subcount">${subCount(task, done)}/${subs(task).length}</span> <span class="subchevron" aria-hidden="true">${ICO('<path d="m9 4 8 8-8 8"/>')}</span>`;
+    toggle.innerHTML = `<span class="subname">${esc(task.name)}</span> <span class="subcount">${subCount(task, done)}/${subtasks.length}</span> <span class="subchevron" aria-hidden="true">${ICO('<path d="m9 4 8 8-8 8"/>')}</span>`;
     toggle.onclick = () => {
       if (trackerSearchQuery) return;
       if (expanded) activeTrackerView().openShopRuns.delete(task.id);
@@ -674,10 +697,11 @@ function createRecurringTaskRow(
     const panel = document.createElement("div");
     panel.className = "subpanel";
     panel.hidden = !expanded;
-    for (const sub of subs(task)) {
+    for (const sub of subtasks) {
       const subtaskButton = document.createElement("button");
       subtaskButton.type = "button";
       subtaskButton.className = "subitem";
+      subtaskButton.disabled = skipped;
       subtaskButton.setAttribute(
         "aria-pressed",
         String(isComplete(done, sub.id)),
@@ -686,24 +710,22 @@ function createRecurringTaskRow(
       subtaskButton.onclick = () => {
         recordProfileUndo("Subtask updated");
         const wasFull =
-          visibleTasks.length > 0 &&
-          visibleTasks.every((x) => isComplete(done, x.id));
+          required.length > 0 && required.every((x) => isComplete(done, x.id));
         if (isComplete(done, sub.id)) delete done[sub.id];
         else done[sub.id] = true;
-        if (subCount(task, done) === subs(task).length) {
+        if (subCount(task, done) === subtasks.length) {
           done[task.id] = true;
           activeTrackerView().openShopRuns.delete(task.id);
-        } else if (subCount(task, done) < subs(task).length)
-          delete done[task.id];
+        } else delete done[task.id];
         if (
           !wasFull &&
-          visibleTasks.length &&
-          visibleTasks.every((x) => isComplete(done, x.id))
+          required.length &&
+          required.every((x) => isComplete(done, x.id))
         )
           completionCycle = cycleKey;
         saveTracker();
         render();
-        if (subtaskButton.isConnected === false) {
+        if (!subtaskButton.isConnected) {
           const next = document.querySelector(
             `[data-sub-id="${CSS.escape(sub.id)}"]`,
           );
@@ -760,7 +782,7 @@ function renderRecurringSection(
     locked,
     query,
     nextCheckboxId,
-    visibleTasks,
+    required,
     now,
   },
 ) {
@@ -774,16 +796,10 @@ function renderRecurringSection(
   const hiddenCount = tasks.filter((t) => t.hidden).length;
   const shownTasks = [];
   const showHidden = !!activeProfileData.showHidden[cycleKey];
-  const completedCount = visibleTasks.filter((t) =>
-    isComplete(done, t.id),
-  ).length;
-  const complete =
-    visibleTasks.length > 0 && completedCount === visibleTasks.length;
+  const completedCount = required.filter((t) => isComplete(done, t.id)).length;
+  const complete = required.length > 0 && completedCount === required.length;
   section.dataset.k = cycleKey;
-  section.toggleAttribute(
-    "data-incomplete",
-    completedCount < visibleTasks.length,
-  );
+  section.toggleAttribute("data-incomplete", completedCount < required.length);
   section.classList.toggle("empty-section", !tasks.length);
   const currentStreak = curStreak(cycleKey);
   const bestStreak = activeProfileData.streak[cycleKey]
@@ -798,7 +814,7 @@ function renderRecurringSection(
   const resetDetail = `Next reset: ${resetDateFormat.format(CYCLES[cycleKey].next(activeProfileData.cycle[cycleKey]))}`;
   section.innerHTML = recurringSectionMarkup(cycleKey, {
     completedCount,
-    total: visibleTasks.length,
+    total: required.length,
     complete,
     collapsed,
     hasShopRuns: shopRuns.length > 0,
@@ -866,8 +882,8 @@ function renderRecurringSection(
     if (progressBar)
       progressBar.style.setProperty(
         "--from",
-        (visibleTasks.length
-          ? (Math.max(0, completedCount - 1) / visibleTasks.length) * 100
+        (required.length
+          ? (Math.max(0, completedCount - 1) / required.length) * 100
           : 0) + "%",
       );
   }
@@ -893,6 +909,7 @@ function renderRecurringSection(
       if (
         checklist.hideDone &&
         isComplete(done, t.id) &&
+        !isTaskSkipped(t, activeProfileData.cycle[cycleKey]) &&
         !trackerSearchQuery &&
         !editMode
       )
@@ -919,7 +936,7 @@ function renderRecurringSection(
           cycleKey,
           sectionTasks: tasks,
           done,
-          visibleTasks,
+          required,
           editMode,
           locked,
           query,
@@ -933,14 +950,14 @@ function renderRecurringSection(
     const message = document.createElement("span");
     const action = document.createElement("button");
     action.type = "button";
-    if (!tasks.length || (hiddenCount && !showHidden && !visibleTasks.length)) {
+    if (!tasks.length || (!showHidden && hiddenCount === tasks.length)) {
       message.textContent = `No ${cycleKey} activities yet`;
       action.textContent = "Add activity";
       action.disabled = locked;
       action.onclick = () => openCatalogue(cycleKey);
     } else if (
       priorityFilter !== "all" ||
-      (!editMode && checklist.hideDone && visibleTasks.length)
+      (!editMode && checklist.hideDone && required.length)
     ) {
       message.textContent = "No entries match your filters";
       action.textContent = "Clear Filters";
@@ -954,12 +971,12 @@ function renderRecurringSection(
     taskList.appendChild(empty);
   }
   section.querySelector("[data-all]").onclick = () => {
-    if (!visibleTasks.length) return;
-    const wasFull = visibleTasks.every((t) => isComplete(done, t.id));
+    if (!required.length) return;
+    const wasFull = required.every((t) => isComplete(done, t.id));
     recordProfileUndo(
       CYCLES[cycleKey].title + (wasFull ? " unmarked" : " marked complete"),
     );
-    visibleTasks.forEach((t) => setParent(t, done, !wasFull));
+    required.forEach((t) => setParent(t, done, !wasFull));
     if (!wasFull) {
       completionCycle = cycleKey;
     }
@@ -1036,7 +1053,7 @@ function render(now = new Date()) {
     ".hd",
     ".del",
   ].find((selector) => focused?.matches(selector));
-  const focusedSection = focusedRow?.closest('section[id^="tracker-"]');
+  const focusedSection = focusedRow?.closest("section[data-k]");
   document.body.classList.add("compact");
   syncQuickActions();
   syncView();
@@ -1109,7 +1126,7 @@ function render(now = new Date()) {
   app.classList.toggle("todo-workspace", todo);
   if (!todo) matches = 0;
   for (const cycleKey in CYCLES) {
-    const visibleTasks = visibleStreakTasks(cycleKey);
+    const required = requiredTasks(cycleKey);
     matches += renderRecurringSection(cycleKey, {
       app,
       streakPanel,
@@ -1118,7 +1135,7 @@ function render(now = new Date()) {
       locked: vacation,
       query,
       nextCheckboxId,
-      visibleTasks,
+      required,
       now,
     });
     app.querySelector(`section[data-k="${cycleKey}"]`).hidden ||= todo;
@@ -1217,7 +1234,9 @@ function render(now = new Date()) {
   updateBulk();
   updateCountdowns(now);
   if (focusedSection && document.activeElement === document.body && !locked) {
-    const section = $(focusedSection.id);
+    const section = app.querySelector(
+      `section[data-k="${focusedSection.dataset.k}"]`,
+    );
     const taskId = CSS.escape(focusedRow.dataset.taskId);
     const row = section?.querySelector(`[data-task-id="${taskId}"]`);
     const candidates = [
@@ -1491,7 +1510,10 @@ function moveTask(fk, id, tk, target, after = false) {
   const i = from.findIndex((x) => x.id === id);
   if (i < 0 || (fk !== tk && !isTaskEditable(from[i]))) return;
   const [t] = from.splice(i, 1);
-  if (fk !== tk) clearTask(t, activeProfileData.done[fk]);
+  if (fk !== tk) {
+    clearTask(t, activeProfileData.done[fk]);
+    delete t.skippedAt;
+  }
   if (tk !== "weekly") delete t.availableDays;
   const to = activeProfileData.tasks[tk];
   const j = target ? to.findIndex((x) => x.id === target) : -1;
@@ -1853,6 +1875,7 @@ function initializeBulkActions() {
             (a) => a.id !== x.t.id,
           );
           clearTask(x.t, activeProfileData.done[x.k]);
+          delete x.t.skippedAt;
           if (tk !== "weekly") delete x.t.availableDays;
           activeProfileData.tasks[tk].push(x.t);
         });

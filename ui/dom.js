@@ -74,10 +74,6 @@ function showNotice(message, tone = "info") {
   }, 6500);
 }
 
-function initializeNotice() {
-  window.rsNotice = showNotice;
-}
-
 function initializeTooltips() {
   const tooltip = document.createElement("div");
   tooltip.className = "graphite-tooltip";
@@ -217,46 +213,30 @@ function initializeDialogDismissal() {
       outsideStart = false;
     });
   });
-  // Dismiss section menus without interfering with their actions.
+  const openMenuSelector =
+    ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]";
   document.addEventListener(
     "toggle",
     (e) => {
       const menu = e.target;
-      if (
-        !menu.matches?.(
-          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
-        )
-      )
-        return;
-      document
-        .querySelectorAll(
-          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
-        )
-        .forEach((other) => {
-          if (other !== menu) other.open = false;
-        });
+      if (!menu.matches?.(openMenuSelector)) return;
+      document.querySelectorAll(openMenuSelector).forEach((other) => {
+        if (other !== menu) other.open = false;
+      });
     },
     true,
   );
   document.addEventListener("click", (e) => {
-    document
-      .querySelectorAll(
-        ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
-      )
-      .forEach((m) => {
-        if (!m.contains(e.target)) m.open = false;
-      });
+    document.querySelectorAll(openMenuSelector).forEach((menu) => {
+      if (!menu.contains(e.target)) menu.open = false;
+    });
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape")
-      document
-        .querySelectorAll(
-          ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]",
-        )
-        .forEach((m) => {
-          m.open = false;
-          m.querySelector("summary").focus();
-        });
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(openMenuSelector).forEach((menu) => {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
   });
 }
 
@@ -272,6 +252,5 @@ export {
   askConfirm,
   esc,
   initializeDialogDismissal,
-  initializeNotice,
   showNotice,
 };

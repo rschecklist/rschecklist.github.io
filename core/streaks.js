@@ -1,6 +1,6 @@
 import { activeProfileData, checklist } from "./state.js";
 import { CYCLES } from "../data/defaults.js";
-import { isComplete } from "./tasks.js";
+import { isComplete, isTaskSkipped } from "./tasks.js";
 import { checkResets, protectedReset, vacationActive } from "./resets.js";
 
 function continuesStreak(cycle, last, current, root) {
@@ -15,37 +15,47 @@ function continuesStreak(cycle, last, current, root) {
   return reset === last;
 }
 
-function visibleStreakTasks(cycle, profile = activeProfileData) {
-  return profile.tasks[cycle].filter((task) => !task.hidden);
+function requiredTasks(cycle, profile = activeProfileData) {
+  return profile.tasks[cycle].filter(
+    (task) => !task.hidden && !isTaskSkipped(task, profile.cycle[cycle]),
+  );
 }
 
 function syncStreak(cycle, profile, root) {
   const currentReset = profile.cycle[cycle];
   if (!currentReset) return false;
-  const visibleTasks = visibleStreakTasks(cycle, profile);
+  const tasks = requiredTasks(cycle, profile);
   const done = profile.done[cycle];
   const streak = profile.streak[cycle];
+  const recorded = streak?.last === currentReset;
+  if (recorded && !streak.p) return false;
+
   const complete =
-    visibleTasks.length > 0 &&
-    visibleTasks.every((task) => isComplete(done, task.id));
-  if (complete && streak?.last !== currentReset) {
-    const previous = streak ?? { n: 0, best: 0, last: 0 };
-    const n = continuesStreak(cycle, previous.last, currentReset, root)
-      ? Math.min(previous.n + 1, Number.MAX_SAFE_INTEGER)
-      : 1;
+    tasks.length > 0 && tasks.every((task) => isComplete(done, task.id));
+  const allSkipped =
+    tasks.length === 0 && profile.tasks[cycle].some((task) => !task.hidden);
+  const previous = (recorded ? streak.p : streak) ?? {
+    n: 0,
+    best: 0,
+    last: 0,
+  };
+  const continuous = continuesStreak(cycle, previous.last, currentReset, root);
+  if (complete || (allSkipped && continuous)) {
+    const n = complete
+      ? Math.min((continuous ? previous.n : 0) + 1, Number.MAX_SAFE_INTEGER)
+      : previous.n;
+    const best = Math.max(previous.best, n);
+    if (recorded && streak.n === n && streak.best === best) return false;
     profile.streak[cycle] = {
       n,
-      best: Math.max(previous.best, n),
+      best,
       last: currentReset,
       p: { n: previous.n, best: previous.best, last: previous.last },
     };
     return true;
   }
-  if (!complete && streak?.last === currentReset && streak.p) {
-    streak.n = streak.p.n;
-    streak.best = streak.p.best;
-    streak.last = streak.p.last;
-    streak.p = null;
+  if (recorded) {
+    profile.streak[cycle] = { ...previous, p: null };
     return true;
   }
   return false;
@@ -74,4 +84,4 @@ function curStreak(cycle) {
     : 0;
 }
 
-export { curStreak, reconcileStreaks, reconcileTracker, visibleStreakTasks };
+export { curStreak, reconcileStreaks, reconcileTracker, requiredTasks };
