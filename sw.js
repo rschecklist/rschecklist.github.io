@@ -1,10 +1,10 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "8c4279707eaff26d7d5101d4ffb76f42f4bfbc92a5e974dbd2949f2c4fe36d54";
+  "253429df3e36eff378a1efdde3e4418200ca1ce1a69628cb4286390791547cdf";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
-    "sha256": "e11c024f5122586e07d7f42a76ed71625bb6df0606e8d72eab11966abb49d1c5",
+    "sha256": "fd99fb96c87a001b5127b20abe04dc121eec3ec05418486b5a87eb678dead7b9",
     "text": true
   },
   "assets/icons/apple-touch-icon.png": {
@@ -80,7 +80,7 @@ const ASSETS = {
     "text": true
   },
   "features/cloud-entry.js": {
-    "sha256": "7a82f4b3cb026493b1cf5baf71f97ccfdfcb97900e506863d5f5d613e20791ef",
+    "sha256": "b93cb856e63683dc98e028bee8c7b2adb7b26f176a73c11f52a6665f4b9e6471",
     "text": true
   },
   "features/cloud-state.js": {
@@ -96,7 +96,7 @@ const ASSETS = {
     "text": true
   },
   "features/install.js": {
-    "sha256": "f96c2904c2d38501f11553b3540677aa737213899366459ae78ba7161b289302",
+    "sha256": "b1b9f36897194e3828c27578b969829422186b2dfca9487b87af5f9057d0d89b",
     "text": true
   },
   "features/navigation.js": {
@@ -116,7 +116,7 @@ const ASSETS = {
     "text": true
   },
   "features/profiles.js": {
-    "sha256": "bf0bfe950c975dcd1298bd8519b7e8a9a8f96f3559b9cd1e2a02096bf4d4e16d",
+    "sha256": "42d818326fe8f0082499e36d2bd14fd71c5f636554c1a902a7a520dbe96469af",
     "text": true
   },
   "features/quick-links.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "e1a96c92ccf2186f51d686928219d53b1c303dfdad26d18164239191fbb8067e",
+    "sha256": "a62fa435b14222398f91af3f3acad876abca947df014207a3f8531e88ae5e367",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "ae9dff33bb3e982535e6ed906e7760042ac51a30f088bd21a70d915395b18b90",
+    "sha256": "e1f192bc65a655eaca2e54a396e8eca96e21417c88280d90978f70c86d342074",
     "text": true
   },
   "ui/dates.js": {
@@ -230,9 +230,40 @@ self.addEventListener("install", (event) => {
   event.waitUntil(installRelease());
 });
 
+async function checkOffline(repair) {
+  const missing = (
+    await Promise.all(
+      [...shellFiles.keys()].map(async (url) =>
+        (await caches.match(url, { cacheName: releaseCache, ignoreVary: true }))
+          ? null
+          : url,
+      ),
+    )
+  ).filter(Boolean);
+  if (!missing.length) return true;
+  if (!repair) return false;
+  const downloads = await Promise.all(
+    missing.map(async (url) => [
+      url,
+      await fetchReleaseAsset(url, shellFiles.get(url)),
+    ]),
+  );
+  const cache = await caches.open(releaseCache);
+  for (const [url, response] of downloads) await cache.put(url, response);
+  return checkOffline(false);
+}
+
 // Activate on explicit request only when no other app windows are open.
 // Otherwise let the browser activate naturally after old pages close.
 self.addEventListener("message", (event) => {
+  if (event.data?.type === "CHECK_OFFLINE" && event.ports[0]) {
+    event.waitUntil(
+      checkOffline(event.data.repair === true)
+        .catch(() => false)
+        .then((ready) => event.ports[0].postMessage(ready)),
+    );
+    return;
+  }
   if (event.data?.type !== "APPLY_UPDATE" || !event.ports[0]) return;
   const reply = event.ports[0];
   event.waitUntil(

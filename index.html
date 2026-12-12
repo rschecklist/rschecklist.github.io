@@ -51,6 +51,10 @@
         <h1 id="startupTitle">RSChecklist</h1>
         <p id="startupStatus" role="status">Loading your checklist…</p>
         <noscript><p>Enable JavaScript, then reload RSChecklist.</p></noscript>
+        <p id="startupHelp" hidden>
+          Check your connection and try again. Retry reloads RSChecklist and
+          keeps your saved checklist and backups.
+        </p>
         <button id="startupRetry" type="button" hidden>Retry</button>
       </div>
     </section>
@@ -262,6 +266,7 @@
                 id="cloudAuthBtn"
                 title="Connect Discord"
                 aria-label="Connect Discord"
+                disabled
               >
                 <span class="sideicon" aria-hidden="true"></span
                 ><span class="sidelabel" id="cloudAuthLabel"
@@ -2006,24 +2011,29 @@
     <script>
       const startupRetry = document.getElementById("startupRetry");
       startupRetry.onclick = () => location.reload();
-      const startupFailed = () => {
+      const startupFailed = (message) => {
         if (!document.body.classList.contains("app-starting")) return;
-        document.getElementById("startupStatus").textContent =
-          "RSChecklist couldn’t start. Check your connection and try again.";
+        document
+          .querySelectorAll("dialog[open]")
+          .forEach((dialog) => dialog.close());
+        document.getElementById("startupStatus").textContent = message;
+        document.getElementById("startupHelp").hidden = false;
         startupRetry.hidden = false;
       };
-      const startupTimeout = setTimeout(startupFailed, 30000);
+      const startupTimeout = setTimeout(
+        () => startupFailed("RSChecklist is taking too long to start."),
+        30000,
+      );
       const finishStartup = (event) => {
         if (event.target.id !== "startupModule") return;
         clearTimeout(startupTimeout);
         document.removeEventListener("load", finishStartup, true);
         document.removeEventListener("error", finishStartup, true);
-        startupFailed();
+        startupFailed("RSChecklist couldn’t start.");
       };
       document.addEventListener("load", finishStartup, true);
       document.addEventListener("error", finishStartup, true);
     </script>
     <script id="startupModule" type="module" src="app.js"></script>
-    <script type="module" src="features/cloud-entry.js"></script>
   </body>
 </html>

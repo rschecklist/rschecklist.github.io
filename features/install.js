@@ -59,26 +59,58 @@ function initializeUpdates() {
   if (!button || !notice || !later || !close) return;
 
   let listeners;
-  const start = async () => {
+  const start = async (repair = false) => {
     listeners?.abort();
     listeners = new AbortController();
     const { signal } = listeners;
-    const failed = () => {
-      if (retry.hidden)
-        showNotice(
-          "Offline setup couldn’t finish. Retry in Settings.",
-          "error",
-        );
+    let preparationTimeout;
+    let probe;
+    let verifiedWorker;
+    let failureNotified = false;
+    const stopProbe = () => {
+      probe?.close();
+      probe = null;
+    };
+    const failed = (message = "Offline setup couldn’t finish.") => {
+      clearTimeout(preparationTimeout);
+      preparationTimeout = null;
+      stopProbe();
+      verifiedWorker = null;
+      if (!failureNotified) {
+        failureNotified = true;
+        showNotice(message + " Retry in Settings.", "error");
+      }
       setOfflineStatus(
-        "Offline setup couldn’t finish. You can keep using RSChecklist online.",
+        message + " You can keep using RSChecklist online.",
         true,
       );
     };
-    setOfflineStatus("Preparing offline access…");
+    const prepare = () => {
+      if (preparationTimeout) return;
+      if (!verifiedWorker) setOfflineStatus("Preparing offline access…");
+      preparationTimeout = setTimeout(
+        () => failed("Offline setup is taking too long."),
+        30000,
+      );
+    };
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(preparationTimeout);
+        stopProbe();
+      },
+      { once: true },
+    );
+    prepare();
     try {
-      const registration = await workers.register("sw.js", {
-        updateViaCache: "none",
-      });
+      const registration = await workers
+        .register("sw.js", { updateViaCache: "none" })
+        .catch(() => workers.getRegistration());
+      if (signal.aborted) return;
+      if (!registration) {
+        failed();
+        return;
+      }
       let applying = false;
       let timeout;
       let checking = false;
@@ -89,7 +121,7 @@ function initializeUpdates() {
           !registration.waiting ||
           !workers.controller ||
           registration.waiting === dismissedWorker;
-        later.disabled = close.disabled = applying;
+        later.disabled = close.disabled = retry.disabled = applying;
         button.disabled = applying;
         button.setAttribute("aria-busy", String(applying));
       };
@@ -100,17 +132,59 @@ function initializeUpdates() {
         $("actionToggle").focus();
       };
       later.onclick = close.onclick = dismiss;
-      const refreshOfflineStatus = () => {
-        if (registration.active?.state === "activated") {
-          setOfflineStatus("Ready for offline use");
+      let observedWorker;
+      const refreshOfflineStatus = (recheck = false) => {
+        const active = registration.active;
+        const worker = active?.state === "activated" ? active : null;
+        const changed = worker !== observedWorker;
+        if (changed) {
+          observedWorker = worker;
+          verifiedWorker = null;
+          stopProbe();
+        }
+        if (worker) {
+          if (
+            probe ||
+            (!changed && !preparationTimeout && !(recheck && verifiedWorker))
+          )
+            return;
+          prepare();
+          const channel = new MessageChannel();
+          const port = (probe = channel.port1);
+          port.onmessage = ({ data }) => {
+            if (signal.aborted || probe !== port) return;
+            stopProbe();
+            if (
+              registration.active !== worker ||
+              worker.state !== "activated"
+            ) {
+              refreshOfflineStatus(true);
+              return;
+            }
+            if (data !== true) {
+              failed();
+              return;
+            }
+            clearTimeout(preparationTimeout);
+            preparationTimeout = null;
+            verifiedWorker = worker;
+            failureNotified = false;
+            setOfflineStatus("Ready for offline use");
+          };
+          try {
+            worker.postMessage({ type: "CHECK_OFFLINE", repair }, [
+              channel.port2,
+            ]);
+            repair = false;
+          } catch {
+            failed();
+          }
         } else if (
-          [
-            registration.active,
-            registration.installing,
-            registration.waiting,
-          ].some((worker) => worker && worker.state !== "redundant")
+          [active, registration.installing, registration.waiting].some(
+            (candidate) => candidate && candidate.state !== "redundant",
+          )
         ) {
-          setOfflineStatus("Preparing offline access…");
+          if (changed) prepare();
         } else {
           failed();
         }
@@ -129,6 +203,7 @@ function initializeUpdates() {
         refreshButton();
       };
       const check = async () => {
+        refreshOfflineStatus(true);
         if (checking || applying || !navigator.onLine) return;
         checking = true;
         try {
@@ -204,6 +279,14 @@ function initializeUpdates() {
         },
         { signal },
       );
+      $("dlgT").addEventListener(
+        "toggle",
+        (event) => {
+          if (event.newState === "open" && verifiedWorker)
+            refreshOfflineStatus(true);
+        },
+        { signal },
+      );
       window.addEventListener("online", check, { signal });
       const interval = setInterval(
         () => {
@@ -216,14 +299,12 @@ function initializeUpdates() {
       });
       if (registration.active) check();
     } catch {
-      if (workers.controller?.state === "activated")
-        setOfflineStatus("Ready for offline use");
-      else failed();
+      if (!signal.aborted) failed();
     }
   };
   retry.onclick = () => {
     status.focus();
-    start();
+    start(true);
   };
   start();
 }

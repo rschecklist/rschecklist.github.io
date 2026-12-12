@@ -3485,7 +3485,8 @@ body.edit #app button[data-new]:hover:not(:disabled) {
   margin: 4px 0 0;
 }
 
-body.app-starting > :is(#hdr, #layout, #floatingControls) {
+body:is(.app-starting, .app-incompatible)
+  > :is(#hdr, #layout, #floatingControls) {
   visibility: hidden;
 }
 
@@ -3498,7 +3499,7 @@ body.app-starting > :is(#hdr, #layout, #floatingControls) {
   padding: 24px;
 }
 
-body.app-starting #startupScreen {
+body:is(.app-starting, .app-incompatible) #startupScreen {
   display: grid;
 }
 

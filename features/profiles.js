@@ -299,6 +299,7 @@ function initializeProfileDialog() {
   const cloudObserver = new MutationObserver(syncSetupCloud);
   for (const control of [cloudStatus, cloudAuth, cloudRetry, $("cloudMenuBtn")])
     cloudObserver.observe(control, { attributes: true, childList: true });
+  syncSetupCloud();
   setupBackup.onclick = () => $("io").click();
   setupCloud.onclick = () => {
     cloudRequested = true;
