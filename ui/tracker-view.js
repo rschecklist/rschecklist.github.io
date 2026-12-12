@@ -5,6 +5,8 @@ export function getTrackerView(profileId) {
     profileViews.set(profileId, {
       collapsedSections: new Set(),
       openShopRuns: new Set(),
+      collapsedSearchShopRuns: new Set(),
+      searchQuery: "",
     });
   }
   return profileViews.get(profileId);

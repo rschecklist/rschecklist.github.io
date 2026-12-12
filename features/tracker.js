@@ -51,10 +51,12 @@ import {
   clearSearch,
   personalView,
   quickOpen,
+  availableTodayOnly,
   priorityFilter,
   prioritySort,
   setPriorityFilter,
   setPrioritySort,
+  setAvailableTodayOnly,
   resetTrackerFilters,
   setHideCompleted,
   trackerSearchQuery,
@@ -464,11 +466,20 @@ function renderOneTime(query, editMode) {
 function createRecurringTaskRow(
   task,
   checkboxId,
-  { cycleKey, sectionTasks, done, required, editMode, locked, query, now },
+  {
+    cycleKey,
+    sectionTasks,
+    done,
+    required,
+    editMode,
+    locked,
+    query,
+    skipped,
+    availability,
+  },
 ) {
   const isDone = isComplete(done, task.id);
   const reset = activeProfileData.cycle[cycleKey];
-  const skipped = isTaskSkipped(task, reset);
   const row = document.createElement("li");
   row.className = [
     skipped ? "activity-skipped" : isDone ? "done" : "",
@@ -495,7 +506,6 @@ function createRecurringTaskRow(
     skipped,
   });
   const nameContainer = row.querySelector(".n");
-  const availability = skipped ? null : taskAvailability(task, now, cycleKey);
   if (availability) {
     row.classList.toggle("activity-unavailable", !availability.available);
     row.classList.toggle("activity-expired", availability.expired && !isDone);
@@ -677,17 +687,22 @@ function createRecurringTaskRow(
     moveTask(droppedTask.cycle, droppedTask.taskId, cycleKey, task.id, after);
   };
   if (hasSubtasks) {
-    const expanded =
-      activeTrackerView().openShopRuns.has(task.id) || !!trackerSearchQuery;
+    const { openShopRuns, collapsedSearchShopRuns } = activeTrackerView();
+    const expanded = trackerSearchQuery
+      ? skipped || !isDone || !collapsedSearchShopRuns.has(task.id)
+      : openShopRuns.has(task.id);
     const toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "subtoggle";
     toggle.setAttribute("aria-expanded", String(expanded));
     toggle.innerHTML = `<span class="subname">${esc(task.name)}</span> <span class="subcount">${subCount(task, done)}/${subtasks.length}</span> <span class="subchevron" aria-hidden="true">${ICO('<path d="m9 4 8 8-8 8"/>')}</span>`;
     toggle.onclick = () => {
-      if (trackerSearchQuery) return;
-      if (expanded) activeTrackerView().openShopRuns.delete(task.id);
-      else activeTrackerView().openShopRuns.add(task.id);
+      if (trackerSearchQuery) {
+        if (skipped || !isDone) return;
+        if (expanded) collapsedSearchShopRuns.add(task.id);
+        else collapsedSearchShopRuns.delete(task.id);
+      } else if (expanded) openShopRuns.delete(task.id);
+      else openShopRuns.add(task.id);
       render();
     };
     row.querySelector(".activity-name-line > b").prepend(toggle);
@@ -712,7 +727,8 @@ function createRecurringTaskRow(
         else done[sub.id] = true;
         if (subCount(task, done) === subtasks.length) {
           done[task.id] = true;
-          activeTrackerView().openShopRuns.delete(task.id);
+          openShopRuns.delete(task.id);
+          if (trackerSearchQuery) collapsedSearchShopRuns.add(task.id);
         } else delete done[task.id];
         if (
           !wasFull &&
@@ -722,13 +738,6 @@ function createRecurringTaskRow(
           completionCycle = cycleKey;
         saveTracker();
         render();
-        if (!subtaskButton.isConnected) {
-          const next = document.querySelector(
-            `[data-sub-id="${CSS.escape(sub.id)}"]`,
-          );
-          if (next && !next.closest("[hidden]"))
-            next.focus({ preventScroll: true });
-        }
       };
       subtaskButton.dataset.subId = sub.id;
       panel.appendChild(subtaskButton);
@@ -790,6 +799,7 @@ function renderRecurringSection(
   }
   const tasks = activeProfileData.tasks[cycleKey];
   const done = activeProfileData.done[cycleKey];
+  const reset = activeProfileData.cycle[cycleKey];
   const hiddenCount = tasks.filter((t) => t.hidden).length;
   const shownTasks = [];
   const showHidden = !!activeProfileData.showHidden[cycleKey];
@@ -903,10 +913,11 @@ function renderRecurringSection(
       )
         return;
       if (t.hidden && !showHidden && !editMode && !trackerSearchQuery) return;
+      const skipped = isTaskSkipped(t, reset);
       if (
         checklist.hideDone &&
         isComplete(done, t.id) &&
-        !isTaskSkipped(t, activeProfileData.cycle[cycleKey]) &&
+        !skipped &&
         !trackerSearchQuery &&
         !editMode
       )
@@ -926,6 +937,9 @@ function renderRecurringSection(
           .includes(query)
       )
         return;
+      const availability = skipped ? null : taskAvailability(t, now, cycleKey);
+      if (availableTodayOnly && (skipped || availability?.available === false))
+        return;
       shownTasks.push(t);
       const checkboxId = nextCheckboxId();
       taskList.appendChild(
@@ -937,7 +951,8 @@ function renderRecurringSection(
           editMode,
           locked,
           query,
-          now,
+          skipped,
+          availability,
         }),
       );
     });
@@ -953,6 +968,7 @@ function renderRecurringSection(
       action.disabled = locked;
       action.onclick = () => openCatalogue(cycleKey);
     } else if (
+      availableTodayOnly ||
       priorityFilter !== "all" ||
       (!editMode && checklist.hideDone && required.length)
     ) {
@@ -1039,17 +1055,21 @@ function render(now = new Date()) {
   }
   const focused = document.activeElement;
   const focusedRow = focused?.closest("section[data-k] li[data-task-id]");
-  const focusSelector = [
-    ".dc",
-    ".sc",
-    ".info",
-    ".wk",
-    ".subparentlink",
-    ".activity-row-menu summary",
-    ".en",
-    ".hd",
-    ".del",
-  ].find((selector) => focused?.matches(selector));
+  const focusedSubtask = focused?.dataset?.subId;
+  const focusSelector = focusedSubtask
+    ? `[data-sub-id="${CSS.escape(focusedSubtask)}"]`
+    : [
+        ".dc",
+        ".sc",
+        ".info",
+        ".wk",
+        ".subparentlink",
+        ".subtoggle",
+        ".activity-row-menu summary",
+        ".en",
+        ".hd",
+        ".del",
+      ].find((selector) => focused?.matches(selector));
   const focusedSection = focusedRow?.closest("section[data-k]");
   document.body.classList.add("compact");
   syncQuickActions();
@@ -1059,6 +1079,11 @@ function render(now = new Date()) {
   document.body.classList.toggle("searching", !!trackerSearchQuery);
   const editMode = document.body.classList.contains("edit");
   const query = trackerSearchQuery.toLowerCase();
+  const view = activeTrackerView();
+  if (view.searchQuery !== query) {
+    view.searchQuery = query;
+    view.collapsedSearchShopRuns.clear();
+  }
   const blankPreset = activeProfileData.preset === "blank";
   const firstUse =
     !editMode &&
@@ -1160,6 +1185,8 @@ function render(now = new Date()) {
     ]);
   if (!todo && prioritySort)
     filters.push(["Sorted by priority", () => setPrioritySort(false)]);
+  if (!todo && availableTodayOnly)
+    filters.push(["Available today only", () => setAvailableTodayOnly(false)]);
   $("searchStatus").hidden = !filters.length || quickOpen || !!personalView;
   $("bHide").hidden = $("bmove").hidden = todo;
   const shownRows = [...app.querySelectorAll("li[data-task-id]")].filter(
@@ -1238,9 +1265,11 @@ function render(now = new Date()) {
     const row = section?.querySelector(`[data-task-id="${taskId}"]`);
     const candidates = [
       focusSelector && row?.querySelector(focusSelector),
+      focusedSubtask && row?.querySelector(".subtoggle"),
       row?.querySelector(".dc"),
       section?.querySelector("[data-task-id] .dc"),
       section?.querySelector(".h2c"),
+      $("vbtn"),
     ];
     const control = candidates.find(
       (element) =>

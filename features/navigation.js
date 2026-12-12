@@ -26,8 +26,15 @@ let mobileNav;
 let tabletNav;
 
 let trackerSearchQuery = "";
+let availableTodayOnly = false;
 let priorityFilter = "all";
 let prioritySort = false;
+
+function setAvailableTodayOnly(value) {
+  availableTodayOnly = value;
+  clearTaskSelection();
+  render();
+}
 
 function setPriorityFilter(value) {
   priorityFilter = PRIORITIES.includes(value) ? value : "all";
@@ -136,6 +143,7 @@ function syncSidebar() {
   $("sideHidden").checked = showHidden;
   $("sideHidden").indeterminate = showingAnyHidden && !showHidden;
   $("sideDone").checked = !!checklist.hideDone;
+  $("availableTodayOnly").checked = availableTodayOnly;
   for (const button of $("vmenu").querySelectorAll("[data-priority-filter]"))
     button.setAttribute(
       "aria-pressed",
@@ -148,6 +156,7 @@ function syncSidebar() {
     showingAnyHidden ||
     checklist.hideDone ||
     checklist.doneLast !== false ||
+    availableTodayOnly ||
     priorityFilter !== "all" ||
     prioritySort
   );
@@ -176,6 +185,7 @@ function setHideCompleted(hide) {
 }
 
 function resetTrackerFilters() {
+  availableTodayOnly = false;
   priorityFilter = "all";
   prioritySort = false;
   if (
@@ -340,6 +350,8 @@ function initializeNavigation() {
     $("vbtn").focus();
   };
   $("prioritySort").onchange = (e) => setPrioritySort(e.target.checked);
+  $("availableTodayOnly").onchange = (e) =>
+    setAvailableTodayOnly(e.target.checked);
   $("sideDone").onchange = (e) => setHideCompleted(e.target.checked);
   syncNav();
 }
@@ -411,10 +423,12 @@ export {
   personalView,
   quickLinks,
   quickOpen,
+  availableTodayOnly,
   priorityFilter,
   prioritySort,
   setPriorityFilter,
   setPrioritySort,
+  setAvailableTodayOnly,
   resetTrackerFilters,
   searchTracker,
   setHideCompleted,
