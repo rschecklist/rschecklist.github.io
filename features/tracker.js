@@ -495,13 +495,10 @@ function createRecurringTaskRow(
     skipped,
   });
   const nameContainer = row.querySelector(".n");
-  const availability = taskAvailability(task, now, cycleKey);
+  const availability = skipped ? null : taskAvailability(task, now, cycleKey);
   if (availability) {
     row.classList.toggle("activity-unavailable", !availability.available);
-    row.classList.toggle(
-      "activity-expired",
-      availability.expired && !isDone && !skipped,
-    );
+    row.classList.toggle("activity-expired", availability.expired && !isDone);
     const status = document.createElement("span");
     status.className = "activity-availability";
     status.textContent = availability.available

@@ -30,6 +30,7 @@ You can also create separate checklists for multiple characters or copy the entr
 ## Features
 
 - **Activities** — Track dailies, weeklies, monthlies, subtasks, reset times and streaks.
+- **Skip this reset** — Temporarily exclude an activity from progress until its next UTC reset.
 - **Activity management** — Create, edit, reorder, hide and delete activities, with individual controls and bulk selection.
 - **Shareable checklists** — Share and import activity routines using checklist files.
 - **Activity priorities** — Assign, filter and sort activities by priority.
