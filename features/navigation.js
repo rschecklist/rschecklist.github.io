@@ -16,10 +16,10 @@ const MENUS = [
 ];
 
 function closeMenu() {
-  MENUS.forEach(([m, b]) => {
-    $(m).hidden = true;
-    $(b).setAttribute("aria-expanded", "false");
-  });
+  for (const [menuId, buttonId] of MENUS) {
+    $(menuId).hidden = true;
+    $(buttonId).setAttribute("aria-expanded", "false");
+  }
 }
 
 let mobileNav;
@@ -231,32 +231,36 @@ let notes;
 let quickLinks;
 
 function initializeNavigation() {
-  for (const [mi, bi] of MENUS) {
-    $(bi).onclick = () => {
-      const m = $(mi);
-      const open = m.hidden;
+  for (const [menuId, buttonId] of MENUS) {
+    const button = $(buttonId);
+    button.onclick = () => {
+      const menu = $(menuId);
+      const wasOpen = !menu.hidden;
       closeMenu();
-      if (!open || (bi === "charSwitch" && $(bi).hidden)) return;
-      m.hidden = false;
-      const r = $(bi).getBoundingClientRect();
-      m.style.top =
-        Math.max(
-          8,
-          Math.min(
-            r.bottom + 6,
-            innerHeight - Math.min(m.scrollHeight + 12, innerHeight - 16) - 8,
-          ),
-        ) + "px";
-      m.style.left =
-        Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
-      m.style.maxHeight =
-        Math.max(0, innerHeight - parseFloat(m.style.top) - 8) + "px";
-      $(bi).setAttribute("aria-expanded", "true");
+      if (wasOpen || (buttonId === "charSwitch" && button.hidden)) return;
+      menu.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const menuHeight = Math.min(menu.scrollHeight + 12, innerHeight - 16);
+      const top = Math.max(
+        8,
+        Math.min(rect.bottom + 6, innerHeight - menuHeight - 8),
+      );
+      menu.style.top = `${top}px`;
+      const left = Math.max(
+        8,
+        Math.min(rect.left, innerWidth - menu.offsetWidth - 8),
+      );
+      menu.style.left = `${left}px`;
+      menu.style.maxHeight = `${Math.max(0, innerHeight - top - 8)}px`;
+      button.setAttribute("aria-expanded", "true");
     };
   }
   document.addEventListener("pointerdown", (e) => {
     if (
-      MENUS.some(([m, b]) => $(m).contains(e.target) || $(b).contains(e.target))
+      MENUS.some(
+        ([menuId, buttonId]) =>
+          $(menuId).contains(e.target) || $(buttonId).contains(e.target),
+      )
     )
       return;
     closeMenu();
@@ -272,6 +276,10 @@ function initializeNavigation() {
     const filtersOpen = !$("vmenu").hidden;
     closeMenu();
     if (filtersOpen) $("vbtn").focus();
+    hideSidebarTooltip();
+    if (!drawerOpen || document.querySelector("dialog[open]")) return;
+    closeDrawer();
+    $("mnu").focus();
   });
   mobileNav = matchMedia("(max-width: 700px)");
   tabletNav = matchMedia("(max-width: 1100px)");
@@ -295,9 +303,6 @@ function initializeNavigation() {
   }
   $("tb").addEventListener("scroll", hideSidebarTooltip);
   $("tb").addEventListener("click", hideSidebarTooltip);
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") hideSidebarTooltip();
-  });
   $("mnu").onclick = () => {
     closeMenu();
     if (mobileNav.matches) drawerOpen = !drawerOpen;
@@ -322,16 +327,6 @@ function initializeNavigation() {
   $("tb").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b && b.id !== "charSwitch") closeDrawer();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "Escape" &&
-      drawerOpen &&
-      !document.querySelector("dialog[open]")
-    ) {
-      closeDrawer();
-      $("mnu").focus();
-    }
   });
   $("todoNav").onclick = () => openPersonal("todo");
   document.querySelector("[data-view=all]").onclick = () => showWorkspace("");

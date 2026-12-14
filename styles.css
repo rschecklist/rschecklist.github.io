@@ -949,7 +949,7 @@ body.edit section.col .add {
   display: none;
 }
 
-/* Polished dashboard — semantic controls, theme-aware surfaces */
+/* Compact layout, buttons and dialogs */
 
 body.compact header {
   padding: 12px 20px;
@@ -2730,7 +2730,7 @@ body.edit #bulk {
   }
 }
 
-/* Consistency pass */
+/* Tracker rows and sidebar controls */
 html {
   scrollbar-gutter: stable;
   scrollbar-color: var(--muted) transparent;
