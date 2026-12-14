@@ -513,11 +513,13 @@ const IRONMAN_PRESET_IDS = new Set([
 
 const DEFAULTS = {
   daily: structuredClone(INITIAL_DEFAULTS.daily),
-  weekly: structuredClone(INITIAL_DEFAULTS.weekly).map((definition) =>
-    definition.builtinId === "thalmunds-wares"
-      ? { ...definition, editable: true }
-      : definition,
-  ),
+  weekly: structuredClone(INITIAL_DEFAULTS.weekly).map((definition) => {
+    if (definition.builtinId === "thalmunds-wares")
+      return { ...definition, editable: true };
+    if (definition.builtinId === "herblore-shop-run")
+      return { ...definition, wiki: "" };
+    return definition;
+  }),
   monthly: structuredClone(INITIAL_DEFAULTS.monthly),
 };
 
