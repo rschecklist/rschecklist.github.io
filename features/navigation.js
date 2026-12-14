@@ -205,7 +205,8 @@ function resetTrackerFilters() {
 }
 
 const sidePaths = {
-  runePixels: '<path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/>',
+  runePixels:
+    '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M8 1c2 1 4 0 6 1 4 1 6 5 6 9 0 1-.2 2-.6 3l-1.8-2c-.7 3 .8 5 3.4 6-2 .5-3.2.3-4.6-.4-2.1 2.7-5.1 4.6-9.4 5.4l1.7-3.4-2.8-.5 1.1-1.8-4-2.4 1.4-2.8 3.5.5 2-2.7-5 .9C5.2 7.5 7.1 4.8 11 4 9.5 3.6 8.5 2.5 8 1Zm2.2 6.2L8 8.7l2.6-.6 1-1.4-1.4.5Zm1.8 5.4-4.3 2.8-1.8-.5 1.8 1.3 4.3-3.6Z"/>',
   inst: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/>',
   cloudAuthBtn:
     '<path d="M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11-2 5 5 0 0 0 0 10z"/>',

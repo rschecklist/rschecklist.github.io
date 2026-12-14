@@ -579,9 +579,6 @@ dialog {
   background: var(--card);
   color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  max-width: 480px;
-  width: 92%;
 }
 
 dialog label {
@@ -626,8 +623,6 @@ body.edit .dc {
 }
 
 #pname {
-  display: inline-block;
-  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -890,8 +885,6 @@ section,
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 3px;
-  padding: 3px 2px;
   font-size: 13px;
   line-height: 1.35;
   color: var(--text);
@@ -919,10 +912,7 @@ section,
 
 .subeditor {
   border-bottom: 1px solid var(--line);
-  padding: 5px 0;
-  margin: 4px 0;
   display: grid;
-  gap: 4px;
 }
 
 .multioption {
@@ -1107,9 +1097,6 @@ button.on:not(.a):not(.swb) {
 }
 
 dialog {
-  padding: 22px;
-  border-radius: 12px;
-  box-shadow: 0 12px 36px #0004;
   max-width: 500px;
 }
 
@@ -1625,7 +1612,6 @@ body.compact #hdr {
   max-height: calc(100dvh - 64px);
   overflow: auto;
   padding: 12px 8px;
-  background: var(--card);
   border-right: 1px solid var(--line);
   z-index: 20;
   box-shadow: none;
@@ -1709,10 +1695,6 @@ body:not(.nav-expanded) #tb.sidebar button {
 }
 
 @media (max-width: 700px) {
-  body.compact #hdr {
-    gap: 7px;
-    padding: 8px 10px;
-  }
   #hdr .brand-copy {
     position: absolute;
     width: 1px;
@@ -1999,10 +1981,6 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch {
   }
 }
 
-body.edit #app section {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-}
-
 @media (max-width: 640px) {
   #trackerToolbar #edit svg {
     width: 15px;
@@ -2060,18 +2038,15 @@ body:not(.nav-expanded) .sidebar-credit {
 
 #app .head {
   align-items: center;
-  gap: 8px;
 }
 
 #app .h2c {
   display: flex;
   align-items: center;
-  gap: 8px;
   text-align: left;
   padding: 0;
   background: none;
   border: 0;
-  min-height: 0;
   font-size: 15px;
   flex: 1;
   color: var(--text);
@@ -2258,7 +2233,6 @@ body:not(.nav-expanded) #tb.sidebar .character-row #charSwitch {
 
 /* Active character selector */
 body.nav-expanded #tb.sidebar .character-row #charSwitch {
-  display: flex;
   flex: 1 1 0;
   min-width: 0;
   gap: 4px;
