@@ -75,7 +75,7 @@ function initializeActivityCatalogue({ render, undo }) {
       const name = esc(definition.name);
       const control = `<button type="button" class="dialog-primary" data-builtin-id="${esc(id)}" aria-label="${action} ${name}">${action}</button>`;
       rows.push(
-        `<li><div><strong>${name}</strong><small>${CYCLES[cycle].title}</small></div>${control}</li>`,
+        `<li><div><span class="activity-name">${name}</span><small>${CYCLES[cycle].title}</small></div>${control}</li>`,
       );
     }
     list.innerHTML = rows.join("");

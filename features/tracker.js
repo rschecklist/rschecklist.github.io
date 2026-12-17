@@ -433,7 +433,7 @@ function renderOneTime(query, editMode) {
     label.htmlFor = checkbox.id;
     label.textContent = name;
     const title = document.createElement("span");
-    const text = document.createElement("b");
+    const text = document.createElement("span");
     title.className = "n";
     text.append(label);
     title.append(text);
@@ -527,7 +527,7 @@ function createRecurringTaskRow(
       "aria-label",
       `Priority: ${priorityLabel(priority)}`,
     );
-    nameContainer.querySelector("b").after(priorityElement);
+    nameContainer.querySelector(".activity-name").after(priorityElement);
   }
   row.querySelector(".sc").onchange = (e) => {
     if (e.target.checked) selectedTasks.add(task.id);
@@ -705,7 +705,7 @@ function createRecurringTaskRow(
       else openShopRuns.add(task.id);
       render();
     };
-    row.querySelector(".activity-name-line > b").prepend(toggle);
+    row.querySelector(".activity-name-line > .activity-name").prepend(toggle);
     const panel = document.createElement("div");
     panel.className = "subpanel";
     panel.hidden = !expanded;
@@ -750,7 +750,7 @@ function createRecurringTaskRow(
   }
   if (trackerSearchQuery) {
     for (const node of row.querySelectorAll(
-      ".n b:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note",
+      ".activity-name:not(:has(.subtoggle)),.subname,.subitem span,.subitem small,.note",
     )) {
       const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
       const texts = [];

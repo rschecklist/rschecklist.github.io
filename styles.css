@@ -33,7 +33,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.5 var(--site-font);
+  font: 400 14px/1.5 var(--site-font);
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
 }
@@ -52,6 +52,14 @@ h1 {
   margin: 0;
   font-size: 20px;
   color: var(--accent);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+}
+
+:where(b, strong) {
+  font-weight: 500;
 }
 
 .tools {
@@ -104,8 +112,8 @@ button > svg {
   flex: none;
 }
 
-button :is(b, strong) {
-  font-weight: inherit;
+summary {
+  font-weight: 500;
 }
 
 button,
@@ -154,13 +162,12 @@ section {
 h2 {
   margin: 0;
   font-size: 17px;
-  font-weight: 650;
   letter-spacing: -0.025em;
 }
 
 .timer {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -212,10 +219,6 @@ li.hid {
 .n {
   flex: 1;
   word-break: break-word;
-}
-
-.n b {
-  font-weight: 500;
 }
 
 .n a {
@@ -389,7 +392,7 @@ body.compact #app .activity-name-line {
   gap: 0 6px;
 }
 
-#app .activity-name-line > b {
+#app .activity-name-line > .activity-name {
   min-width: 0;
 }
 
@@ -458,7 +461,7 @@ a.a {
   content: "ⓘ" / "";
   flex: none;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .action-feedback[data-feedback="success"]:not(:empty)::before {
@@ -513,6 +516,10 @@ a.a {
 #setupNotice p {
   margin: 2px 0 0;
   color: var(--muted);
+}
+
+#setupNotice strong {
+  font-weight: 600;
 }
 
 #dismissSetupNotice {
@@ -591,10 +598,6 @@ textarea {
   font-size: 13px;
 }
 
-#vmenu {
-  overflow-y: auto;
-}
-
 body.edit #app .wk {
   display: none;
 }
@@ -629,16 +632,35 @@ body.edit .dc {
   vertical-align: bottom;
 }
 
+.cmenu,
+.section-actions,
+.workspace-menu > div,
+.activity-row-menu > div,
+#actionMenu {
+  --menu-min-width: 170px;
+  --menu-max-width: calc(100vw - 16px);
+  width: max-content;
+  min-width: min(var(--menu-min-width), var(--menu-max-width));
+  max-width: var(--menu-max-width);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
 .cmenu {
+  --menu-min-width: 240px;
   position: fixed;
   z-index: 30;
-  min-width: 240px;
-  max-width: calc(100vw - 16px);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 6px;
   box-shadow: var(--shadow);
+}
+
+.cmenu button {
+  font-weight: 400;
 }
 
 .cmenu .mh {
@@ -858,6 +880,7 @@ section,
   background: var(--surface);
   color: var(--muted);
   font-size: 11px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -886,6 +909,7 @@ section,
   background: none;
   border: 0;
   font-size: 13px;
+  font-weight: 400;
   line-height: 1.35;
   color: var(--text);
   cursor: pointer;
@@ -966,7 +990,7 @@ body.compact header {
 .brand h1 {
   color: var(--text);
   letter-spacing: -0.6px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .brand-rs {
@@ -1032,7 +1056,6 @@ body.compact section {
 body.compact h2 {
   font-size: 16px;
   letter-spacing: -0.3px;
-  font-weight: 750;
 }
 
 body.compact .sub {
@@ -1112,7 +1135,7 @@ dialog form > b,
   font-size: 22px;
   line-height: 1.3;
   letter-spacing: -0.4px;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 dialog p {
@@ -1123,7 +1146,6 @@ dialog p {
 
 dialog label {
   font-size: 12px;
-  font-weight: 600;
   margin: 13px 0 5px;
 }
 
@@ -1233,7 +1255,6 @@ body.edit li.hid > .n {
 body.searching:not(.edit) li.hid .hidden-tag {
   display: inline-block;
   font-size: 10px;
-  font-weight: 600;
   line-height: 1.5;
   margin-left: 6px;
   padding: 0 6px;
@@ -1257,7 +1278,6 @@ body.searching:not(.edit) li.hid .hidden-tag {
 .settings-group-title {
   margin: 0 0 8px;
   font-size: 14px;
-  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -1524,7 +1544,7 @@ body.searching:not(.edit) li.hid .hidden-tag {
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  font: bold 12px/1 system-ui;
+  font: 600 12px/1 system-ui;
 }
 
 #dlgT .accent-picker:has(#acCustom.on) svg {
@@ -1643,14 +1663,15 @@ body.nav-expanded #tb.sidebar {
 
 .sideheading {
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
   padding: 4px 8px;
 }
 
-#tb.sidebar button {
+#tb.sidebar button,
+#cloudMenu #cloudSignOut {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1660,9 +1681,18 @@ body.nav-expanded #tb.sidebar {
   padding: 7px 9px;
   background: transparent;
   border-color: transparent;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+#tb.sidebar button {
   white-space: nowrap;
   overflow: hidden;
-  font-size: 13px;
+}
+
+#tb.sidebar button.on,
+#tb.sidebar #charSwitch {
+  font-weight: 500;
 }
 
 .sideicon {
@@ -1761,13 +1791,15 @@ body:not(.nav-expanded) #tb.sidebar button {
 }
 
 #tb.sidebar .side-link:hover,
-#tb.sidebar button:hover:enabled {
+#tb.sidebar button:hover:enabled,
+#cloudMenu #cloudSignOut:hover:enabled {
   background: var(--surface);
   border-color: var(--line);
   color: var(--accent);
 }
 
-#tb.sidebar :is(.side-link, button):focus-visible {
+#tb.sidebar :is(.side-link, button):focus-visible,
+#cloudMenu #cloudSignOut:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -1808,7 +1840,7 @@ body:not(.nav-expanded) #tb.sidebar .character-row button {
   flex: auto;
 }
 
-#trackerToolbar :is(#vbtn, #edit, #vacationNav),
+#trackerToolbar > .page-actions > :is(#vbtn, #edit),
 #searchReset {
   color: var(--text);
   background: var(--surface);
@@ -1884,14 +1916,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch {
 }
 
 /* Global entry management */
-#trackerToolbar #edit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-
-#trackerToolbar #edit:hover:not(:disabled) {
+#trackerToolbar > .page-actions > #edit:hover:not(:disabled) {
   color: var(--accent);
 }
 
@@ -1949,7 +1974,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch {
   border-radius: 8px;
   background: var(--surface);
   color: var(--text);
-  font: inherit;
+  line-height: inherit;
 }
 
 .selection-actions :disabled {
@@ -2005,7 +2030,7 @@ body:not(.nav-expanded) #tb.sidebar #charSwitch {
 
 .sidebar-credit strong {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .sidebar-credit a {
@@ -2167,7 +2192,6 @@ body:not(.nav-expanded) .sidebar-credit {
 
 #pStart .preset-copy strong {
   font-size: 14px;
-  font-weight: 650;
   line-height: 1.25;
 }
 
@@ -2431,12 +2455,7 @@ body:not(.nav-expanded) #tb.sidebar #cloudAuthBtn {
 }
 
 #cloudMenu {
-  min-width: 140px;
-}
-
-#cloudMenu #cloudSignOut {
-  width: 100%;
-  justify-content: flex-start;
+  --menu-min-width: 140px;
 }
 
 #app li:not(.empty-state) {
@@ -2614,7 +2633,7 @@ body.edit #bulk {
 .page-empty :is(h3, strong) {
   margin: 0;
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -3016,12 +3035,13 @@ dialog {
   align-items: center;
   gap: 6px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   min-width: 0;
 }
 
-#app .h2c:hover .section-icon {
+#app section[data-k] .h2c .section-icon,
+#oneTimeTitle .h2c:hover .section-icon {
   color: var(--accent);
 }
 
@@ -3056,7 +3076,7 @@ dialog {
   font-size: 14px;
   line-height: 1.25;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 #app section.full .section-total strong {
@@ -3166,7 +3186,6 @@ dialog {
   right: 0;
   top: calc(100% + 4px);
   z-index: 12;
-  min-width: 170px;
   padding: 4px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -3179,6 +3198,7 @@ dialog {
   text-align: left;
   padding: 7px 9px;
   font-size: 12px;
+  font-weight: 400;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -3218,9 +3238,8 @@ body.edit #app button[data-new]:hover:not(:disabled) {
   visibility: hidden !important;
 }
 
-#app li.done :is(.activity-name-line > b, .subname) {
+#app li.done :is(.activity-name-line > .activity-name, .subname) {
   color: var(--muted);
-  font-weight: 500;
 }
 
 @media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
@@ -3305,6 +3324,7 @@ body.edit #app button[data-new]:hover:not(:disabled) {
 
 .streak-grid strong {
   font-size: 20px;
+  font-weight: 600;
 }
 
 .streak-grid > div:first-child strong {
@@ -3376,7 +3396,7 @@ body.edit #app button[data-new]:hover:not(:disabled) {
   background: var(--surface);
   color: var(--text);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.05em;
 }
 
@@ -3406,12 +3426,12 @@ body.edit #app button[data-new]:hover:not(:disabled) {
 
 .quick-copy strong {
   font-size: 14px;
-  font-weight: 600;
 }
 
 .quick-copy small {
   font-size: 12px;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .quick-out {
@@ -3442,7 +3462,6 @@ body.edit #app button[data-new]:hover:not(:disabled) {
   margin: 0 0 14px;
   font-size: 22px;
   line-height: 1.3;
-  font-weight: 750;
 }
 
 .dialog-fields {
@@ -3503,6 +3522,7 @@ body:is(.app-starting, .app-incompatible) #startupScreen {
   margin: 0;
   color: var(--brand-gold);
   font-size: 24px;
+  font-weight: 700;
 }
 
 .startup-card p {
@@ -3516,7 +3536,6 @@ body:is(.app-starting, .app-incompatible) #startupScreen {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--bg);
-  font-weight: 700;
 }
 
 #offlineStatus {
@@ -3549,13 +3568,11 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
 
 #pWelcomeTagline {
   color: var(--muted);
-  font-weight: 500;
 }
 
 #dlgP[data-first-setup] #pSave {
   width: 100%;
   border-radius: 6px;
-  font-weight: 600;
 }
 
 #pSetupActions {
@@ -3622,7 +3639,7 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
   overflow-wrap: anywhere;
 }
 
-#activityCatalogueList strong,
+#activityCatalogueList .activity-name,
 #activityCatalogueList small {
   display: block;
 }
@@ -3648,7 +3665,6 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
   min-height: 28px;
   padding: 2px 8px;
   font-size: 12px;
-  font-weight: 600;
 }
 
 #activityCatalogueStatus {
@@ -3931,8 +3947,12 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
 
 .pal-option strong {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--text);
+}
+
+.pal-option[aria-selected="true"] strong {
+  font-weight: 500;
 }
 
 .pal-option small {
@@ -4092,14 +4112,20 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
 #quickActions {
   flex: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: end;
   gap: 8px;
+  max-width: 100%;
+  max-height: calc(100dvh - 26px - env(safe-area-inset-bottom, 0px));
   pointer-events: auto;
 }
 
 #actionMenu {
+  --menu-min-width: 0px;
+  --menu-max-width: 100%;
   display: grid;
   gap: 2px;
+  min-height: 0;
   padding: 5px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -4121,7 +4147,7 @@ body:has(#dlgP[data-first-setup][open]) > :is(#hdr, #layout) {
   background: transparent;
   box-shadow: none;
   color: var(--text);
-  font: 13px/1.4 var(--site-font);
+  font: 400 13px/1.4 var(--site-font);
   text-align: start;
   transition:
     background 0.15s,
@@ -4431,7 +4457,6 @@ body.nav-mobile.nav-expanded #quickActions {
   padding-block: 10px;
   color: var(--text);
   font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
 }
 
@@ -4452,7 +4477,6 @@ body.nav-mobile.nav-expanded #quickActions {
   max-width: 100%;
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 500;
   color: var(--text);
   border-radius: 6px;
   overflow-wrap: anywhere;
@@ -4616,7 +4640,6 @@ body.nav-mobile.nav-expanded #quickActions {
   background: transparent;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 500;
 }
 #appUpdateNotice #appUpdateClose {
   min-width: 32px;
@@ -4756,6 +4779,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   min-height: 180px;
   padding: 16px;
   overflow: hidden;
+  font-weight: 400;
 }
 
 .note-card-top {
@@ -4822,11 +4846,11 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
   color: var(--accent);
-  font-weight: 650;
+  font-weight: 500;
 }
 
 /* Shared compact controls for the tracker, quick links, to-do, and notes. */
-#trackerToolbar :is(#vbtn, #edit, #vacationNav),
+#trackerToolbar > .page-actions > :is(#vbtn, #edit),
 #searchReset,
 #quickLinks #linkManage,
 #app .empty-state button,
@@ -4919,7 +4943,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 }
 
 @media (max-width: 640px), (pointer: coarse) {
-  #trackerToolbar :is(#vbtn, #edit, #vacationNav),
+  #trackerToolbar > .page-actions > :is(#vbtn, #edit),
   #searchReset,
   #quickLinks #linkManage,
   #app .empty-state button,
@@ -4959,7 +4983,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 650 clamp(21px, 3vw, 28px) / 1.25 var(--site-font);
+  font: 600 clamp(21px, 3vw, 28px) / 1.25 var(--site-font);
 }
 
 #noteEditor .note-toolbar {
@@ -4981,6 +5005,11 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
   color: var(--text);
   overflow-wrap: anywhere;
   outline: none;
+}
+
+/* Preserve intentional bold formatting in user-authored notes. */
+#vaultNotes :is(b, strong) {
+  font-weight: 700;
 }
 
 #vaultNotes ul,
@@ -5100,6 +5129,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 #vacationBanner strong {
   color: var(--accent);
   font-size: 14px;
+  font-weight: 600;
 }
 
 #vacationBanner p {
@@ -5146,7 +5176,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 #app .tracker-streak-item strong {
   min-width: 0;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -5165,7 +5195,7 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 #app .tracker-streak-item small {
   min-width: 0;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -5285,7 +5315,6 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   margin: 0 2px 4px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 600;
 }
 
 #oneTimeRecentList li {
@@ -5335,7 +5364,7 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
 #oneTimeContent:has(#oneTimeRecent:not([hidden])) #oneTimeEmpty strong {
   color: var(--muted);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 #oneTimeDialog {
@@ -5410,10 +5439,6 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
     padding-top: 14px;
     border-top: 1px solid var(--line);
   }
-}
-
-#dlgE .entry-footer button[type="submit"] {
-  font-weight: 700;
 }
 
 @media (max-width: 700px), (pointer: coarse) {
@@ -5504,8 +5529,7 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
 .workspace-menu summary:hover,
 .activity-row-menu summary:hover,
 .workspace-menu[open] summary,
-.activity-row-menu[open] summary,
-#trackerToolbar #vacationNav:hover {
+.activity-row-menu[open] summary {
   color: var(--accent);
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
@@ -5516,12 +5540,12 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   right: 0;
   top: calc(100% + 4px);
   z-index: 15;
-  min-width: 170px;
   padding: 5px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
   color: var(--text);
+  box-shadow: 0 6px 20px #0003;
 }
 .workspace-menu > div > button:not(.a),
 .activity-row-menu > div > button:not(.a) {
@@ -5539,7 +5563,7 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   border-radius: 6px;
   box-shadow: none;
   color: var(--text);
-  font: 13px/1.4 var(--site-font);
+  font: 400 13px/1.4 var(--site-font);
 }
 .workspace-menu > div > button:hover:not(:disabled),
 .activity-row-menu > div > button:hover:not(:disabled) {
@@ -5577,9 +5601,6 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
   width: 17px;
   height: 17px;
 }
-#trackerToolbar #vacationNav[hidden] {
-  display: none;
-}
 body.compact:not(.edit) #app li[data-task-id] > .hd {
   display: none;
 }
@@ -5596,9 +5617,13 @@ body.edit .activity-row-menu {
 .workspace-menu summary::-webkit-details-marker {
   display: none;
 }
+.section-menu[open],
 .activity-row-menu[open],
 .workspace-menu[open] {
   z-index: 20;
+}
+#app > section:has(.section-menu[open], .activity-row-menu[open]) {
+  z-index: 1;
 }
 @media (max-width: 640px), (pointer: coarse) {
   .workspace-menu summary,
@@ -5650,10 +5675,6 @@ body.edit .activity-row-menu {
     min-height: 44px;
   }
 
-  #trackerToolbar #addActivityMenu > div {
-    right: 0;
-    left: auto;
-  }
   #trackerToolbar > .page-actions > #edit {
     grid-column: 1 / -1;
   }
@@ -5663,7 +5684,7 @@ body.edit .activity-row-menu {
   display: inline-block;
   margin-inline-start: 8px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
@@ -5683,8 +5704,7 @@ body.edit .activity-row-menu {
   color: #365d96;
 }
 #vmenu {
-  width: min(320px, calc(100vw - 16px));
-  min-width: 0;
+  --menu-min-width: 320px;
   padding: 8px;
 }
 #vmenu .priority-filter {
@@ -5715,7 +5735,7 @@ body.edit .activity-row-menu {
   border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  font: 12px/1.3 var(--site-font);
+  font: 400 12px/1.3 var(--site-font);
   text-align: center;
 }
 #vmenu [data-priority-filter]:hover {
@@ -5732,7 +5752,6 @@ body.edit .activity-row-menu {
   background: var(--surface);
   border-color: var(--accent);
   color: var(--text);
-  font-weight: 600;
 }
 #vmenu [data-priority-filter]:focus-visible {
   outline: 2px solid var(--accent);
@@ -5767,14 +5786,6 @@ body.edit .activity-row-menu {
   }
 }
 
-.cmenu {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.workspace-menu > div,
-.activity-row-menu > div {
-  box-shadow: 0 6px 20px #0003;
-}
 @media (prefers-reduced-motion: no-preference) {
   #vmenu [data-priority-filter],
   .workspace-menu > div button,
@@ -5892,32 +5903,9 @@ body.edit .activity-row-menu {
   height: 16px;
 }
 
-/* Tracker toolbar menu sizing and action overrides. */
+/* Tracker toolbar menu sizing. */
 #workspaceMoreActions {
-  min-width: 200px;
-  max-width: calc(100vw - 24px);
-}
-
-#trackerToolbar #workspaceMoreActions :is(#edit, #vacationNav) {
-  display: flex;
-  justify-content: flex-start;
-  min-height: 32px;
-  padding: 6px 9px;
-  border: 0;
-  background: transparent;
-  font: 13px/1.4 var(--site-font);
-}
-
-#trackerToolbar
-  #workspaceMoreActions
-  :is(#edit, #vacationNav):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--text) 7%, var(--card));
-  color: var(--text);
-}
-
-#trackerToolbar #edit[hidden],
-#trackerToolbar #templateMenu[hidden] {
-  display: none;
+  --menu-min-width: 200px;
 }
 
 #workspaceMoreActions hr {
@@ -5931,8 +5919,7 @@ body.edit .activity-row-menu {
     min-height: 44px;
   }
   .workspace-menu > div > button:not(.a),
-  .activity-row-menu > div > button:not(.a),
-  #trackerToolbar #workspaceMoreActions :is(#edit, #vacationNav) {
+  .activity-row-menu > div > button:not(.a) {
     min-height: 44px;
   }
 }
@@ -5956,16 +5943,15 @@ body.edit .activity-row-menu {
   }
 }
 
-#app li.activity-skipped :is(.activity-name-line > b, .subname) {
+#app li.activity-skipped :is(.activity-name-line > .activity-name, .subname) {
   color: color-mix(in srgb, var(--text) 55%, var(--muted));
 }
 
 #app li:not(.activity-unavailable) .activity-availability {
   color: var(--ok);
-  font-weight: 600;
 }
 
-#app li.activity-expired :is(.activity-name-line > b, .subname) {
+#app li.activity-expired :is(.activity-name-line > .activity-name, .subname) {
   color: var(--muted);
   text-decoration: line-through;
 }
@@ -6151,6 +6137,7 @@ body.compact #app button.info:hover {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-weight: 600;
 }
 
 .cloud-conflict-option svg {

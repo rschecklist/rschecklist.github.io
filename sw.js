@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "a72585987470e208a7a7187454dfda232a2d08ea0b2d932aba179c2b083abb4c";
+  "b3cbe4e3990724bc1ad7d05192344d40c80166adc00ba8208089d1aa18a2408c";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -68,7 +68,7 @@ const ASSETS = {
     "text": true
   },
   "features/activity-catalogue.js": {
-    "sha256": "2bca8e9ae6af2fa688e997acb027ddc060f7e09a37377b0438759006dc6db521",
+    "sha256": "d90b740ff135aa41baa5d3d56fccb0b70e43033c126669463ea59ddc992b8a2a",
     "text": true
   },
   "features/backup.js": {
@@ -100,7 +100,7 @@ const ASSETS = {
     "text": true
   },
   "features/navigation.js": {
-    "sha256": "0eec0bf4ef0b80d2c8fb250f8811e85689c207b604c4e005e7d9c77a422c8d53",
+    "sha256": "c6fd04244d308df9022e685a9866388ef76bd3bb6eb6750df395ab8208ce9172",
     "text": true
   },
   "features/note-content.js": {
@@ -132,7 +132,7 @@ const ASSETS = {
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "2526501c16cc71ce5982ea6b43320d4cd8080c5490ba272f9cb2d81cb1c30957",
+    "sha256": "d0daaef2db443da52659ea39d69a4a28c55f425b2a72b74242f5376fe6b274cc",
     "text": true
   },
   "features/vacation.js": {
@@ -140,7 +140,7 @@ const ASSETS = {
     "text": true
   },
   "index.html": {
-    "sha256": "80b0769fc3f2f88a0a68cdfd3c831eb0e5b54c3a80f6f02d00af8e3179bd2aaa",
+    "sha256": "142e5def899b1618f8996456ae550d027fb7ef79a902c437853f67a480b67ce7",
     "text": true
   },
   "manifest.webmanifest": {
@@ -148,7 +148,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "a642e314f695ed95c7056a3872447f7c1cfe16728007ba8fc0d3ba8d051909b1",
+    "sha256": "d795bf625d3277349725ce0107823dfcb68a9c87d17ecae4a061b4220451a8b2",
     "text": true
   },
   "ui/dates.js": {
@@ -156,11 +156,11 @@ const ASSETS = {
     "text": true
   },
   "ui/dom.js": {
-    "sha256": "3240c7fb9fe11dd6c9491378cb96bd06e4b2a164bf2ff3912ef76f29abfa82ff",
+    "sha256": "57ab31ea970e5a79e8a3e419c4bed627bc6377cb22eab8836f3496c8069c1a4b",
     "text": true
   },
   "ui/tracker-markup.js": {
-    "sha256": "563fbd847617d8bf038f5c626e12f49144983a1802ce90acb463d19fac356363",
+    "sha256": "5318acc18323a5cda30356be7a59abd324140c2eb614c24d6465a95ca5dd3905",
     "text": true
   },
   "ui/tracker-undo.js": {

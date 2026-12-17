@@ -215,6 +215,14 @@ function initializeDialogDismissal() {
   });
   const openMenuSelector =
     ".section-menu[open], .workspace-menu[open], .activity-row-menu[open]";
+  const positionDetailsMenu = (menu) => {
+    if (menu.getClientRects().length)
+      positionMenu(
+        menu.querySelector(":scope > div"),
+        menu.querySelector("summary"),
+        true,
+      );
+  };
   document.addEventListener(
     "toggle",
     (e) => {
@@ -223,9 +231,13 @@ function initializeDialogDismissal() {
       document.querySelectorAll(openMenuSelector).forEach((other) => {
         if (other !== menu) other.open = false;
       });
+      positionDetailsMenu(menu);
     },
     true,
   );
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(openMenuSelector).forEach(positionDetailsMenu);
+  });
   document.addEventListener("click", (e) => {
     document.querySelectorAll(openMenuSelector).forEach((menu) => {
       if (!menu.contains(e.target)) menu.open = false;
@@ -240,6 +252,41 @@ function initializeDialogDismissal() {
   });
 }
 
+function positionMenu(panel, anchor, alignEnd = false) {
+  const margin = 8;
+  const gap = alignEnd ? 4 : 6;
+  const { clientWidth, clientHeight } = document.documentElement;
+  const topEdge = alignEnd
+    ? Math.max(margin, $("hdr").getBoundingClientRect().bottom + margin)
+    : margin;
+  panel.style.setProperty(
+    "--menu-max-width",
+    `${Math.max(0, clientWidth - margin * 2)}px`,
+  );
+  panel.style.maxHeight = `${Math.max(0, clientHeight - topEdge - margin)}px`;
+  const { width, height } = panel.getBoundingClientRect();
+  const rect = anchor.getBoundingClientRect();
+  const below = clientHeight - rect.bottom - gap - margin;
+  const above = rect.top - gap - topEdge;
+  const preferredTop =
+    height > below && above > below
+      ? rect.top - gap - height
+      : rect.bottom + gap;
+  const top = Math.max(
+    topEdge,
+    Math.min(preferredTop, clientHeight - height - margin),
+  );
+  const preferredLeft = alignEnd ? rect.right - width : rect.left;
+  const left = Math.max(
+    margin,
+    Math.min(preferredLeft, clientWidth - width - margin),
+  );
+  const origin = panel.offsetParent?.getBoundingClientRect();
+  panel.style.right = "auto";
+  panel.style.left = `${left - (origin?.left ?? 0)}px`;
+  panel.style.top = `${top - (origin?.top ?? 0)}px`;
+}
+
 export {
   $,
   BOOK,
@@ -252,5 +299,6 @@ export {
   askConfirm,
   esc,
   initializeDialogDismissal,
+  positionMenu,
   showNotice,
 };

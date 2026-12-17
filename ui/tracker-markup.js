@@ -27,7 +27,7 @@ export function recurringTaskMarkup(
     `<input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selected ? "checked" : ""}>` +
     `<span class="n">` +
     `<span class="activity-name-line">` +
-    `<b${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</b>` +
+    `<span class="activity-name"${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</span>` +
     `${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}` +
     `${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button>` : ""}` +
     `</span>${skipped ? '<span class="activity-skip-status">Skipped this reset</span>' : ""}${task.note ? `<span class="note">${esc(task.note)}</span>` : ""}</span>

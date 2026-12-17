@@ -7,7 +7,7 @@ import { createNotesEditor } from "./notes.js";
 import { createQuickLinks } from "./quick-links.js";
 import { clearTaskSelection, markReorderTarget, render } from "./tracker.js";
 import { syncVacationSettings } from "./vacation.js";
-import { $, ICO, UI_ICONS, askConfirm, esc } from "../ui/dom.js";
+import { $, ICO, UI_ICONS, askConfirm, esc, positionMenu } from "../ui/dom.js";
 
 const MENUS = [
   ["vmenu", "vbtn"],
@@ -20,6 +20,13 @@ function closeMenu() {
     $(menuId).hidden = true;
     $(buttonId).setAttribute("aria-expanded", "false");
   }
+}
+
+function menuTrigger(buttonId) {
+  const button = $(buttonId);
+  return buttonId === "cloudMenuBtn" && !button.getClientRects().length
+    ? $("cloudAuthBtn")
+    : button;
 }
 
 let mobileNav;
@@ -239,20 +246,12 @@ function initializeNavigation() {
       closeMenu();
       if (wasOpen || (buttonId === "charSwitch" && button.hidden)) return;
       menu.hidden = false;
-      const rect = button.getBoundingClientRect();
-      const menuHeight = Math.min(menu.scrollHeight + 12, innerHeight - 16);
-      const top = Math.max(
-        8,
-        Math.min(rect.bottom + 6, innerHeight - menuHeight - 8),
-      );
-      menu.style.top = `${top}px`;
-      const left = Math.max(
-        8,
-        Math.min(rect.left, innerWidth - menu.offsetWidth - 8),
-      );
-      menu.style.left = `${left}px`;
-      menu.style.maxHeight = `${Math.max(0, innerHeight - top - 8)}px`;
+      positionMenu(menu, menuTrigger(buttonId));
       button.setAttribute("aria-expanded", "true");
+      if (menuId === "cloudMenu")
+        menu
+          .querySelector("button:not(:disabled)")
+          ?.focus({ preventScroll: true });
     };
   }
   document.addEventListener("pointerdown", (e) => {
@@ -260,7 +259,8 @@ function initializeNavigation() {
       MENUS.some(
         ([menuId, buttonId]) =>
           $(menuId).contains(e.target) || $(buttonId).contains(e.target),
-      )
+      ) ||
+      ($("cloudAuthBtn").contains(e.target) && !$("cloudMenuBtn").hidden)
     )
       return;
     closeMenu();
@@ -273,9 +273,9 @@ function initializeNavigation() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    const filtersOpen = !$("vmenu").hidden;
+    const openMenu = MENUS.find(([menuId]) => !$(menuId).hidden);
     closeMenu();
-    if (filtersOpen) $("vbtn").focus();
+    if (openMenu) menuTrigger(openMenu[1]).focus({ preventScroll: true });
     hideSidebarTooltip();
     if (!drawerOpen || document.querySelector("dialog[open]")) return;
     closeDrawer();
@@ -326,8 +326,15 @@ function initializeNavigation() {
   });
   $("tb").addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (b && b.id !== "charSwitch") closeDrawer();
+    if (
+      b &&
+      b.id !== "charSwitch" &&
+      b.id !== "cloudMenuBtn" &&
+      (b.id !== "cloudAuthBtn" || $("cloudMenuBtn").hidden)
+    )
+      closeDrawer();
   });
+  $("cloudSignOut").addEventListener("click", closeDrawer);
   $("todoNav").onclick = () => openPersonal("todo");
   document.querySelector("[data-view=all]").onclick = () => showWorkspace("");
   $("quickNav").onclick = () => showWorkspace("", true);
