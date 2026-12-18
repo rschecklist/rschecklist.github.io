@@ -49,6 +49,9 @@ function applyTheme() {
   const custom = /^#[0-9a-f]{6}$/i.test(checklist.accent || "");
   const name = ACC[checklist.accent] ? checklist.accent : "gold";
   document.documentElement.dataset.theme = light ? "light" : "dark";
+  $("headerLogo").src = light
+    ? "assets/icons/logo-light.png"
+    : "assets/icons/icon-192.png";
   document.documentElement.style.setProperty(
     "--accent",
     custom ? readable(checklist.accent, light) : ACC[name][light ? 1 : 0],
