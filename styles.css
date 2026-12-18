@@ -212,10 +212,6 @@ li input[type="checkbox"] {
   margin-top: 3px;
 }
 
-li.hid {
-  opacity: 0.5;
-}
-
 .n {
   flex: 1;
   word-break: break-word;
@@ -299,10 +295,6 @@ input[type="checkbox"]:not([role="switch"]):disabled {
 
 .a .ico {
   display: block;
-}
-
-li.hid .hd {
-  color: var(--accent);
 }
 
 .ed {
@@ -396,7 +388,7 @@ body.compact #app .activity-name-line {
   min-width: 0;
 }
 
-#app .activity-name-line > :is(.info, .activity-priority, .hidden-tag) {
+#app .activity-name-line > :is(.info, .activity-priority) {
   margin-inline-start: 0;
 }
 
@@ -596,10 +588,6 @@ dialog label {
 textarea {
   height: 90px;
   font-size: 13px;
-}
-
-body.edit #app .wk {
-  display: none;
 }
 
 /* --- skip, pin, bulk, character menu --- */
@@ -1239,31 +1227,6 @@ dialog textarea {
   }
 }
 
-/* Hidden entries retain their status while editing. */
-.hidden-tag {
-  display: none;
-}
-
-body.edit li.hid {
-  opacity: 1;
-}
-
-body.edit li.hid > .n {
-  opacity: 0.65;
-}
-
-body.searching:not(.edit) li.hid .hidden-tag {
-  display: inline-block;
-  font-size: 10px;
-  line-height: 1.5;
-  margin-left: 6px;
-  padding: 0 6px;
-  border: 1px solid var(--muted);
-  border-radius: 5px;
-  color: var(--muted);
-  vertical-align: middle;
-}
-
 /* Accent swatches are colour samples, not standard dialog buttons. */
 #dlgT .dialog-scroll {
   display: grid;
@@ -1577,15 +1540,6 @@ body.searching:not(.edit) li.hid .hidden-tag {
   margin: 0;
   opacity: 0;
   cursor: pointer;
-}
-
-/* Search reveals hidden entries without changing their saved visibility. */
-body.searching li.hid {
-  opacity: 1;
-}
-
-body.searching li.hid > .n {
-  opacity: 0.65;
 }
 
 /* Responsive navigation shell */
@@ -2771,8 +2725,7 @@ body.compact #app li[data-task-id] {
   user-select: none;
 }
 
-body.compact #app li > .dc,
-body.compact #app li > .sc {
+body.compact #app li > :is(.dc, .sc, .activity-unhide) {
   flex: none;
   margin: calc((var(--row-control) - var(--row-checkbox)) / 2) 0 0;
 }
@@ -2786,7 +2739,21 @@ body.compact #app li > .a {
   justify-content: center;
 }
 
-body.compact:not(.edit) #app li > :is(.wk, .hd) {
+body.compact #app li > .activity-unhide {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+
+#app .activity-unhide .ico {
+  width: 100%;
+  height: 100%;
+}
+
+body.compact:not(.edit) #app li > .wk {
   display: inline-flex;
 }
 
@@ -2811,12 +2778,15 @@ body.compact #app .n .note {
   line-height: 1.45;
 }
 
-#app li.hid {
-  opacity: 1;
+#app li.hid :is(.activity-name-line > .activity-name, .subname) {
+  color: color-mix(in srgb, var(--text) 65%, var(--muted));
 }
 
-#app li.hid > .n {
-  opacity: 0.82;
+.activity-hidden-icon {
+  display: inline-flex;
+  margin-inline-start: 6px;
+  color: var(--muted);
+  vertical-align: middle;
 }
 
 #app mark {
@@ -2877,8 +2847,7 @@ body.compact #app .n .note {
     --row-checkbox: 20px;
     min-height: 36px;
   }
-  body.compact #app li > .dc,
-  body.compact #app li > .sc {
+  body.compact #app li > :is(.dc, .sc, .activity-unhide) {
     width: var(--row-checkbox);
     height: var(--row-checkbox);
   }
@@ -2907,38 +2876,30 @@ body.compact #app .n .note {
 
 body.compact.edit #app li[data-task-id] {
   --row-control: 32px;
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) 4rem 5rem 4.5rem;
-  grid-template-areas: "select name edit hide delete";
-  gap: 6px 10px;
 }
 
-body.compact.edit #app li > .sc {
+body.compact.edit #oneTimeList li > .sc {
   grid-area: select;
 }
 
-body.compact.edit #app li > .n {
+body.compact.edit #oneTimeList li > .n {
   grid-area: name;
 }
 
-body.compact.edit #app li > .en {
+body.compact.edit #oneTimeList li > .en {
   grid-area: edit;
 }
 
-body.compact.edit #app li > .hd {
-  grid-area: hide;
-}
-
-body.compact.edit #app li > .del {
+body.compact.edit #oneTimeList li > .del {
   grid-area: delete;
   margin-inline-start: 0;
 }
 
-body.compact.edit #app li > .del::before {
+body.compact.edit #oneTimeList li > .del::before {
   content: none;
 }
 
-body.compact.edit #app li > .a:is(.en, .hd, .del) {
+body.compact.edit #oneTimeList li > .a:is(.en, .del) {
   display: inline-flex;
   width: 100%;
   gap: 4px;
@@ -2949,7 +2910,7 @@ body.compact.edit #app li > .a:is(.en, .hd, .del) {
   background: transparent;
 }
 
-body.compact.edit #app li > .a:is(.en, .hd, .del):hover {
+body.compact.edit #oneTimeList li > .a:is(.en, .del):hover {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -2959,10 +2920,9 @@ body.edit #app .entry-action-label {
   font-size: 12px;
 }
 
-@container (max-width:420px) {
-  body.compact.edit #app li[data-task-id] {
-    grid-template-columns: max-content repeat(3, minmax(0, 1fr));
-    grid-template-areas: "select name name name" ". edit hide delete";
+@media (max-width: 640px) {
+  body.compact.edit #app section[data-k] li[data-task-id] {
+    --row-control: 44px;
   }
 }
 
@@ -2970,11 +2930,11 @@ body.edit #app .entry-action-label {
   body.compact.edit #app li[data-task-id] {
     --row-control: 44px;
   }
-  body.compact.edit #app li > .a {
+  body.compact.edit #oneTimeList li > .a {
     min-width: 44px;
     min-height: 44px;
   }
-  body.compact.edit #app li > .a:is(.en, .hd, .del) {
+  body.compact.edit #oneTimeList li > .a:is(.en, .del) {
     padding-inline: 9px;
   }
 }
@@ -5249,6 +5209,8 @@ body:has(#appUpdateNotice:not([hidden])) #workspace {
 }
 
 body.compact.edit #oneTimeList li[data-task-id] {
+  display: grid;
+  gap: 6px 10px;
   grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
   grid-template-areas: "select name edit delete";
 }
@@ -5600,12 +5562,6 @@ body.compact.edit #oneTimeList li:has(> .one-time-grip) {
 #vacationNav svg {
   width: 17px;
   height: 17px;
-}
-body.compact:not(.edit) #app li[data-task-id] > .hd {
-  display: none;
-}
-body.edit .activity-row-menu {
-  display: none;
 }
 #app.todo-workspace {
   grid-template-columns: minmax(0, 1fr);

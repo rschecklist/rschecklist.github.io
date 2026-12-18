@@ -78,7 +78,7 @@ function getPaletteCommands() {
       row.scrollIntoView({ block: "center" });
       const target = sub
         ? [...row.querySelectorAll(".subitem")][subs(t).indexOf(sub)]
-        : row.querySelector(".dc");
+        : row.querySelector(".dc, .activity-unhide, .sc");
       if (target && !target.disabled) target.focus({ preventScroll: true });
       else if (isTaskSkipped(t, activeProfileData.cycle[k]))
         row.querySelector(".activity-row-menu summary")?.focus({

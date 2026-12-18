@@ -1,6 +1,6 @@
 import { WIKI_S } from "../core/tasks.js";
 import { CYCLES } from "../data/defaults.js";
-import { BOOK, EYE, EYEOFF, ICO, PEN, TRASH, UI_ICONS, esc } from "./dom.js";
+import { BOOK, EYEOFF, ICO, UI_ICONS, esc } from "./dom.js";
 
 function wikiBtn(t) {
   if (!t.wiki) return `<span class="a wk ph" aria-hidden="true">${BOOK}</span>`;
@@ -13,7 +13,8 @@ export function recurringTaskMarkup(
   task,
   { checkboxId, isDone, selected, hasSubtasks, editMode, locked, skipped },
 ) {
-  const canTapName = !hasSubtasks && !editMode && !locked && !skipped;
+  const canTapName =
+    !hasSubtasks && !editMode && !locked && !skipped && !task.hidden;
   const label = canTapName
     ? `<label class="task-name-toggle" for="${checkboxId}">${esc(task.name)}</label>`
     : hasSubtasks
@@ -22,19 +23,20 @@ export function recurringTaskMarkup(
   const entryLink = task.url
     ? `<a href="${esc(task.url)}" target="_blank" rel="noopener" class="subparentlink" title="Open entry link" aria-label="Open entry link">↗</a>`
     : "";
+  const control = editMode
+    ? `<input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}${task.hidden ? ", hidden activity" : ""}" ${selected ? "checked" : ""}>`
+    : task.hidden
+      ? `<button type="button" class="a activity-unhide" title="Unhide activity" aria-label="Unhide activity: ${esc(task.name)}">${EYEOFF}</button>`
+      : `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)}${skipped ? ", skipped this reset" : " complete"}" ${skipped ? "disabled" : isDone ? "checked" : ""}>`;
   return (
-    `<input type="checkbox" id="${checkboxId}" class="dc" aria-label="${esc(task.name)}${skipped ? ", skipped this reset" : " complete"}" ${skipped ? "disabled" : isDone ? "checked" : ""}>` +
-    `<input type="checkbox" class="sc" aria-label="Select ${esc(task.name)}" ${selected ? "checked" : ""}>` +
+    control +
     `<span class="n">` +
     `<span class="activity-name-line">` +
-    `<span class="activity-name"${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}</span>` +
-    `${task.hidden ? '<span class="hidden-tag">Hidden</span>' : ""}` +
+    `<span class="activity-name"${task.note ? ` title="${esc(task.note)}"` : ""}>${label}${entryLink}${editMode && task.hidden ? `<span class="activity-hidden-icon" aria-hidden="true">${EYEOFF}</span>` : ""}</span>` +
     `${task.note ? `<button type="button" class="info" title="Show notes" aria-label="Show notes" aria-expanded="false">ⓘ</button>` : ""}` +
     `</span>${skipped ? '<span class="activity-skip-status">Skipped this reset</span>' : ""}${task.note ? `<span class="note">${esc(task.note)}</span>` : ""}</span>
-    <button class="a ed en" title="Edit entry" aria-label="Edit entry">${PEN}<span class="entry-action-label">Edit</span></button>` +
-    `${wikiBtn(task)}` +
-    `<button class="a hd" title="${task.hidden ? "Unhide" : "Hide"}" aria-label="${task.hidden ? "Unhide entry" : "Hide entry"}" aria-pressed="${!!task.hidden}">${task.hidden ? EYEOFF : EYE}<span class="entry-action-label">${task.hidden ? "Unhide" : "Hide"}</span></button>` +
-    `<button class="a ed del" data-destructive title="Delete entry" aria-label="Delete entry">${TRASH}<span class="entry-action-label">Delete</span></button>`
+    ` +
+    (editMode ? "" : wikiBtn(task))
   );
 }
 

@@ -529,12 +529,21 @@ function createRecurringTaskRow(
     );
     nameContainer.querySelector(".activity-name").after(priorityElement);
   }
-  row.querySelector(".sc").onchange = (e) => {
-    if (e.target.checked) selectedTasks.add(task.id);
-    else selectedTasks.delete(task.id);
-    row.classList.toggle("sel", e.target.checked);
-    updateBulk();
+  const selectionCheckbox = row.querySelector(".sc");
+  if (selectionCheckbox)
+    selectionCheckbox.onchange = (e) => {
+      if (e.target.checked) selectedTasks.add(task.id);
+      else selectedTasks.delete(task.id);
+      row.classList.toggle("sel", e.target.checked);
+      updateBulk();
+    };
+  const toggleVisibility = () => {
+    task.hidden = !task.hidden;
+    saveTracker();
+    render();
   };
+  const unhideButton = row.querySelector(".activity-unhide");
+  if (unhideButton) unhideButton.onclick = toggleVisibility;
   const setTaskDone = (checked) => {
     const wasFull =
       required.length > 0 && required.every((x) => isComplete(done, x.id));
@@ -551,17 +560,19 @@ function createRecurringTaskRow(
     render();
   };
   const completionCheckbox = row.querySelector(".dc");
-  completionCheckbox.indeterminate = skipped;
-  completionCheckbox.onchange = (e) => setTaskDone(e.target.checked);
+  if (completionCheckbox) {
+    completionCheckbox.indeterminate = skipped;
+    completionCheckbox.onchange = (e) => setTaskDone(e.target.checked);
+  }
   if (editMode && isDone && !skipped) {
     row
-      .querySelector(".n")
+      .querySelector(".activity-name")
       .insertAdjacentHTML(
         "beforeend",
         `<span class="entry-complete-tag" role="img" aria-label="Complete" title="Complete">${ICO('<path d="m5 12 4 4L19 6"/>')}</span>`,
       );
   }
-  if (!locked && !skipped)
+  if (completionCheckbox && !locked && !skipped)
     bindSwipe(row, () => {
       if (isComplete(done, task.id)) return false;
       setTaskDone(true);
@@ -576,22 +587,8 @@ function createRecurringTaskRow(
       noteToggle.title = text;
       noteToggle.setAttribute("aria-label", text);
     };
-  row.querySelector(".hd").onclick = () => {
-    task.hidden = !task.hidden;
-    saveTracker();
-    render();
-  };
   const editable = isTaskEditable(task);
-  const editButton = row.querySelector(".en");
-  if (editable) editButton.onclick = () => openEdit(cycleKey, task);
-  else {
-    editButton.title = "Set priority";
-    editButton.setAttribute("aria-label", "Set priority");
-    editButton.querySelector(".entry-action-label").textContent =
-      "Set priority";
-    editButton.onclick = () => openPriority(cycleKey, task);
-  }
-  row.querySelector(".del").onclick = async () => {
+  const deleteTask = async () => {
     const profile = activeProfileData;
     if (
       !(await askConfirm(`Delete “${task.name}”?`, "Delete activity", {
@@ -613,18 +610,21 @@ function createRecurringTaskRow(
   };
   const menu = document.createElement("details");
   menu.className = "activity-row-menu";
-  menu.innerHTML = `<summary title="Activity actions" aria-label="Actions for ${esc(task.name)}">⋯</summary><div><button type="button" data-edit>Edit</button><button type="button" data-hide>${task.hidden ? "Show" : "Hide"}</button><hr /><button type="button" data-delete data-destructive>Delete</button></div>`;
-  for (const [action, selector] of [
-    ["edit", ".en"],
-    ["hide", ".hd"],
-    ["delete", ".del"],
+  menu.innerHTML = `<summary title="Activity actions" aria-label="Actions for ${esc(task.name)}">⋯</summary><div><button type="button" data-edit>${editable ? "Edit" : "Set priority"}</button><button type="button" data-hide>${task.hidden ? "Unhide" : "Hide"}</button><hr /><button type="button" data-delete data-destructive>Delete</button></div>`;
+  for (const [action, handler] of [
+    [
+      "edit",
+      () =>
+        editable ? openEdit(cycleKey, task) : openPriority(cycleKey, task),
+    ],
+    ["hide", toggleVisibility],
+    ["delete", deleteTask],
   ])
     menu.querySelector(`[data-${action}]`).onclick = () => {
       menu.open = false;
       menu.querySelector("summary").focus({ preventScroll: true });
-      row.querySelector(selector).click();
+      handler();
     };
-  if (!editable) menu.querySelector("[data-edit]").textContent = "Set priority";
   const skip = document.createElement("button");
   skip.type = "button";
   skip.textContent = skipped ? "Undo skip" : "Skip this reset";
@@ -1061,14 +1061,12 @@ function render(now = new Date()) {
     : [
         ".dc",
         ".sc",
+        ".activity-unhide",
         ".info",
         ".wk",
         ".subparentlink",
         ".subtoggle",
         ".activity-row-menu summary",
-        ".en",
-        ".hd",
-        ".del",
       ].find((selector) => focused?.matches(selector));
   const focusedSection = focusedRow?.closest("section[data-k]");
   document.body.classList.add("compact");
@@ -1266,8 +1264,9 @@ function render(now = new Date()) {
     const candidates = [
       focusSelector && row?.querySelector(focusSelector),
       focusedSubtask && row?.querySelector(".subtoggle"),
-      row?.querySelector(".dc"),
-      section?.querySelector("[data-task-id] .dc"),
+      row?.querySelector(".dc, .activity-unhide, .sc"),
+      row?.querySelector(".activity-row-menu summary"),
+      section?.querySelector("[data-task-id] :is(.dc, .activity-unhide, .sc)"),
       section?.querySelector(".h2c"),
       $("vbtn"),
     ];

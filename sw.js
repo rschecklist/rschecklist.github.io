@@ -1,6 +1,6 @@
 // BEGIN GENERATED RELEASE
 const RELEASE =
-  "49b965b4edf9ca7f1eca76875e45aa39b77b40f3d87c499b59397fd9fd8e9fe2";
+  "dd7e94ecff30b8a42258c2a9e7831623ea323d29d99e8861f046f6eefe69ec71";
 // prettier-ignore
 const ASSETS = {
   "app.js": {
@@ -132,11 +132,11 @@ const ASSETS = {
     "text": true
   },
   "features/shortcuts.js": {
-    "sha256": "2c359bc4bf3fe31ba187a89b105b83e21e395779911eef8bdca4a9ecff557df5",
+    "sha256": "4d63afaa427718a784e3430b988412117771bb957b98cc40600ce932a0613675",
     "text": true
   },
   "features/tracker.js": {
-    "sha256": "d0daaef2db443da52659ea39d69a4a28c55f425b2a72b74242f5376fe6b274cc",
+    "sha256": "cc19fae78444ab8be0884cd1637118552d4d6170347a54f65668e997aa13c734",
     "text": true
   },
   "features/vacation.js": {
@@ -152,7 +152,7 @@ const ASSETS = {
     "text": true
   },
   "styles.css": {
-    "sha256": "d795bf625d3277349725ce0107823dfcb68a9c87d17ecae4a061b4220451a8b2",
+    "sha256": "b6d5525df467b726d5e4431c567b7bee26fa424336d8729cd41838fd91d493f6",
     "text": true
   },
   "ui/dates.js": {
@@ -160,11 +160,11 @@ const ASSETS = {
     "text": true
   },
   "ui/dom.js": {
-    "sha256": "57ab31ea970e5a79e8a3e419c4bed627bc6377cb22eab8836f3496c8069c1a4b",
+    "sha256": "118b782ccd24d5b410a2f31222ae2df3b5c6436371dcb35a960ef4a74d034105",
     "text": true
   },
   "ui/tracker-markup.js": {
-    "sha256": "5318acc18323a5cda30356be7a59abd324140c2eb614c24d6465a95ca5dd3905",
+    "sha256": "b44a05662e4114f1fbd45ac67b6c19fa175f4c83a2fa7ae9eb25b43dc6936189",
     "text": true
   },
   "ui/tracker-undo.js": {
